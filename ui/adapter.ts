@@ -4,7 +4,7 @@ import type { GameAdapter } from '@games/adapter';
 import type { Game } from '../lib/api.ts';
 import { startDoom } from './doom/engine.ts';
 import { DoomPad } from './doom/pad.tsx';
-import { KEPT, SHARED } from './doom/start.ts';
+import { KEPT } from './doom/start.ts';
 
 /**
  * Doom, Heretic and Hexen on the games module's page for a game and its dashboard card: a game is a
@@ -38,5 +38,5 @@ export const adapter: GameAdapter<Game> = {
     ],
   },
   pointer: true,
-  kept: { pattern: KEPT, depth: 1, shared: SHARED },
+  kept: { pattern: KEPT, depth: 1 },
 };

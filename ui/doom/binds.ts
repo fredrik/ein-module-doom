@@ -1,18 +1,15 @@
-import { homePath } from '@ein/paths';
-import { fileUrl, shq } from '@ein/ui/lib';
-import { currentUser, execCommand } from '@ein/ui/signals';
-import type { Kept, Written } from '@games/adapter';
-import { useEffect, useSyncExternalStore } from 'react';
+import type { KeptFiles } from '@games/adapter';
 import type { Engine } from '../../lib/api.ts';
 import { codeOf, settingOf } from './keys.ts';
-import { type DoomInput, SETTINGS } from './start.ts';
+import { SETTINGS } from './start.ts';
 
 /**
  * The keys and the mouse the player plays each game with, as its settings files have them: Crispy
  * Doom keeps a bound key as a number (`key_up 72`, `keys.ts`), and a mouse button as Doom's own
- * number for it (`mouseb_fire 0`), in the game's own file or in Crispy's (`SETTINGS`). They are the
- * player's whatever WAD they play, read from `~/.doom` once a page and again each time the game
- * writes them, and changed in the Keys dialog: written to the file, and to the game while it runs.
+ * number for it (`mouseb_fire 0`), in the game's own file or in Crispy's (`SETTINGS`). They are
+ * among the player's kept files of the WAD, which the games page reads and keeps current as the
+ * game writes them, and they are changed in the Keys dialog: written to the file, which the page
+ * hands to the game while it runs (`engine.ts`).
  */
 
 /** A control the keys' drawing shows: its name, and the settings that bind it, the one shown and changed first (Crispy's WASD, beside the arrows). */
@@ -146,80 +143,10 @@ export function withSetting(text: string, name: string, value: string): string {
   return `${text}${text && !text.endsWith('\n') ? '\n' : ''}${line}\n`;
 }
 
-/** Each game's two settings files' text, `null` for one the player has none of yet. */
-type Files = { main: string | null; crispy: string | null };
-
-const files = new Map<Engine, Files>();
-const loading = new Set<Engine>();
-const listeners = new Set<() => void>();
-
-const set = (engine: Engine, next: Files) => {
-  files.set(engine, next);
-  listeners.forEach((listener) => listener());
-};
-
-/** The game running, which a change goes to as well, as `engine.ts` started it. */
-let running: { engine: Engine; post(input: DoomInput): void } | undefined;
-
-/** `engine.ts` started a game of `engine`, which `post` hands input to; nothing once it ended. */
-export function heardRunning(game: typeof running) {
-  running = game;
-}
-
-/** Where the signed-in player keeps a settings file, the same for every WAD (the adapter's `kept.shared`). */
-const pathOf = (name: string): string | undefined => {
-  const username = currentUser.value?.username;
-  return username ? `${homePath(username)}/.doom/${name}` : undefined;
-};
-
-/** Read the player's settings files of `engine`, once a page. */
-function load(engine: Engine) {
-  if (files.has(engine) || loading.has(engine)) return;
-  loading.add(engine);
-  const read = async (name: string): Promise<string | null> => {
-    const path = pathOf(name);
-    const response = path ? await fetch(fileUrl(path)).catch(() => undefined) : undefined;
-    return response?.ok ? await response.text() : null;
-  };
-  Promise.all([read(SETTINGS[engine].main), read(SETTINGS[engine].crispy)])
-    .then(([main, crispy]) => set(engine, { main, crispy }))
-    .finally(() => loading.delete(engine));
-}
-
-/** The game started with the player's files `kept`: its settings among them, or none. */
-export function heardKept(engine: Engine, kept: Kept[]) {
-  const text = (name: string) => {
-    const file = kept.find((each) => each.name === name);
-    return file ? new TextDecoder().decode(file.data) : null;
-  };
-  set(engine, {
-    main: text(SETTINGS[engine].main),
-    crispy: text(SETTINGS[engine].crispy),
-  });
-}
-
-/** The game wrote `written`: its settings among them, which its menus may have changed. */
-export function heardWritten(engine: Engine, written: Written) {
-  const now = files.get(engine) ?? { main: null, crispy: null };
-  const text = (name: string, was: string | null) => {
-    const file = written.files.find((each) => each.name === name);
-    return file ? new TextDecoder().decode(file.data) : was;
-  };
-  set(engine, {
-    main: text(SETTINGS[engine].main, now.main),
-    crispy: text(SETTINGS[engine].crispy, now.crispy),
-  });
-}
-
-/** The player's settings of `engine`, both files' merged, rendering again as they change; undefined while they are read. */
-export function useSettings(engine: Engine): Map<string, string> | undefined {
-  useEffect(() => load(engine), [engine]);
-  const now = useSyncExternalStore(
-    (listener) => (listeners.add(listener), () => listeners.delete(listener)),
-    () => files.get(engine),
-  );
-  return now &&
-    new Map([...settingsOf(now.main ?? ''), ...settingsOf(now.crispy ?? '')]);
+/** The player's settings of `engine` in their kept files, both files' merged; undefined while they are read. */
+export function settingsIn(kept: KeptFiles, engine: Engine): Map<string, string> | undefined {
+  if (!kept.read) return undefined;
+  return new Map([...settingsOf(kept.text(SETTINGS[engine].main) ?? ''), ...settingsOf(kept.text(SETTINGS[engine].crispy) ?? '')]);
 }
 
 /** A setting's number in `engine`: the player's, else its default. A key from before Crispy (above 127), which the game is started without (`engine.ts`), is the default. */
@@ -240,23 +167,15 @@ export function controlKey(settings: Map<string, string> | undefined, control: C
 }
 
 /**
- * Give `control` of `engine` the physical key `code`: the setting it shows (or its first) takes the
- * key's number. Another control of the drawing's that had the key takes the one it had, so no key
- * plays two. Each change is written to the player's settings file and handed to the game running.
+ * Give `control` of `engine` the physical key `code`, one the game takes (`settingOf`): the setting
+ * it shows (or its first) takes the key's number. Another control of the drawing's that had the key
+ * takes the one it had, so no key plays two. The changes are written to the player's settings files
+ * among `kept`.
  */
-export async function bindKey(
-  engine: Engine,
-  control: Control,
-  code: string,
-): Promise<void> {
+export function bindKey(kept: KeptFiles, engine: Engine, control: Control, code: string): void {
   const number = settingOf(code);
-  if (number === undefined) {
-    throw new Error(`${code} is not a key the game takes`);
-  }
-  const settings = new Map([
-    ...settingsOf(files.get(engine)?.main ?? ''),
-    ...settingsOf(files.get(engine)?.crispy ?? ''),
-  ]);
+  if (number === undefined) return;
+  const settings = settingsIn(kept, engine);
   const setting = controlKey(settings, control, engine)?.setting ?? control.settings[0];
   const old = valueOf(settings, setting, engine) ?? 0;
   const changes: [string, number][] = [[setting, number]];
@@ -266,15 +185,15 @@ export async function bindKey(
       if (valueOf(settings, each, engine) === number) changes.push([each, old]);
     }
   }
-  await change(engine, changes);
+  change(kept, engine, changes);
 }
 
 /** The settings the drawing of `engine`'s keys shows, its controls' and the mouse's, which Reset sets back. */
 const shown = (engine: Engine): string[] => [...Object.values(CONTROLS[engine]).flatMap((control) => control.settings), ...MOUSE];
 
 /** Back to the default keys and mouse buttons for what `engine`'s drawing shows. */
-export async function resetKeys(engine: Engine): Promise<void> {
-  await change(engine, shown(engine).map((setting) => [setting, defaultOf(engine, setting) ?? -1]));
+export function resetKeys(kept: KeptFiles, engine: Engine): void {
+  change(kept, engine, shown(engine).map((setting) => [setting, defaultOf(engine, setting) ?? -1]));
 }
 
 /** Whether anything `engine`'s drawing shows is set other than by default. */
@@ -282,37 +201,14 @@ export function changed(settings: Map<string, string> | undefined, engine: Engin
   return shown(engine).some((setting) => valueOf(settings, setting, engine) !== defaultOf(engine, setting));
 }
 
-/** Set each setting of `changes`: in the game running, and in the player's settings files. */
-async function change(
-  engine: Engine,
-  changes: [string, number][],
-): Promise<void> {
-  const now = files.get(engine) ?? { main: null, crispy: null };
-  let { main, crispy } = now;
+/** Set each setting of `changes` in the player's settings files among `kept`, each file written once when it changed; nothing while they are read. */
+function change(kept: KeptFiles, engine: Engine, changes: [string, number][]): void {
+  if (!kept.read) return;
+  const { main, crispy } = SETTINGS[engine];
+  const texts = new Map([main, crispy].map((name) => [name, kept.text(name) ?? '']));
   for (const [name, value] of changes) {
-    if (inCrispy(name)) {
-      crispy = withSetting(crispy ?? '', name, String(value));
-    } else main = withSetting(main ?? '', name, String(value));
-    if (running?.engine === engine) {
-      running.post({ set: { name, value: String(value) } });
-    }
+    const file = inCrispy(name) ? crispy : main;
+    texts.set(file, withSetting(texts.get(file)!, name, String(value)));
   }
-  set(engine, { main, crispy });
-  const write = async (
-    name: string,
-    text: string | null,
-    was: string | null,
-  ) => {
-    const path = pathOf(name);
-    if (!path || text === null || text === was) return;
-    await execCommand(`mkdir -p ${shq(path.slice(0, path.lastIndexOf('/')))}`);
-    const response = await fetch(fileUrl(path), { method: 'PUT', body: text });
-    if (!response.ok) {
-      throw new Error(`${path}: ${response.status} ${response.statusText}`);
-    }
-  };
-  await Promise.all([
-    write(SETTINGS[engine].main, main, now.main),
-    write(SETTINGS[engine].crispy, crispy, now.crispy),
-  ]);
+  for (const [name, text] of texts) if (text !== (kept.text(name) ?? '')) kept.write(name, text);
 }

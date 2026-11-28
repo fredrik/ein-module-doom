@@ -1,8 +1,8 @@
 import { Box, Group, Text, UnstyledButton } from '@mantine/core';
-import { notify } from '@ein/ui/signals';
+import type { KeptFiles } from '@games/adapter';
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useState } from 'react';
 import type { Engine, Game } from '../../lib/api.ts';
-import { bindKey, changed, type Control, controlKey, CONTROLS, resetKeys, useSettings, valueOf } from './binds.ts';
+import { bindKey, changed, type Control, controlKey, CONTROLS, resetKeys, settingsIn, valueOf } from './binds.ts';
 import { keyLabel, keyName, settingOf } from './keys.ts';
 
 /**
@@ -204,22 +204,15 @@ function Mouse(
   );
 }
 
-/** A notice of what failed and why, for a `.catch`. */
-const failed = (what: string) => (error: unknown) =>
-  notify({
-    message: `${what}: ${error instanceof Error ? error.message : String(error)}`,
-    color: 'red',
-  });
-
 /**
  * The keys and the mouse `game` is played with, the player's keys on them. An `editable` one, in the
  * Keys dialog, has under it what a click does: the line says which control a waiting key is for,
  * and Reset goes back to Crispy Doom's keys once any differ. While a key waits the next key pressed
  * is its own, kept from the game and the page; Escape lets go.
  */
-export function DoomPad({ game, editable }: { game: Game; editable: boolean }) {
+export function DoomPad({ game, editable, kept }: { game: Game; editable: boolean; kept: KeptFiles }) {
   const engine: Engine = game.state === 'installed' ? game.engine : 'doom';
-  const settings = useSettings(engine);
+  const settings = settingsIn(kept, engine);
   const controls = CONTROLS[engine];
   const [waiting, setWaiting] = useState<string>();
 
@@ -233,9 +226,7 @@ export function DoomPad({ game, editable }: { game: Game; editable: boolean }) {
         return;
       }
       setWaiting(undefined);
-      bindKey(engine, controls[waiting], event.code).catch(
-        failed('The key was not kept'),
-      );
+      bindKey(kept, engine, controls[waiting], event.code);
     };
     const onDown = (event: MouseEvent) => {
       if (!(event.target as Element).closest?.('[data-doom-pad-key]')) {
@@ -248,7 +239,7 @@ export function DoomPad({ game, editable }: { game: Game; editable: boolean }) {
       globalThis.removeEventListener('keydown', onKey, { capture: true });
       globalThis.removeEventListener('mousedown', onDown, { capture: true });
     };
-  }, [waiting, engine, controls]);
+  }, [waiting, engine, controls, kept]);
 
   const current = waiting && controlKey(settings, controls[waiting], engine);
   return (
@@ -302,7 +293,7 @@ export function DoomPad({ game, editable }: { game: Game; editable: boolean }) {
           </Text>
           {changed(settings, engine) && !waiting && (
             <UnstyledButton
-              onClick={() => resetKeys(engine).catch(failed('The keys were not reset'))}
+              onClick={() => resetKeys(kept, engine)}
               data-doom-pad-reset
             >
               <Text size='xs' c='blue.3' td='underline'>Reset</Text>

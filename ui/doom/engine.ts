@@ -2,7 +2,7 @@ import { fileUrl } from '@ein/ui/lib';
 import type { RunningGame, StartOptions, Written } from '@games/adapter';
 import { startWorkerGame } from '@games/worker';
 import type { Wad } from '../../lib/api.ts';
-import { heardKept, heardRunning, heardWritten, inCrispy, moduleDefaults, settingsOf, withSetting } from './binds.ts';
+import { inCrispy, moduleDefaults, settingsOf, withSetting } from './binds.ts';
 import { scancode } from './keys.ts';
 import { type DoomInput, type DoomStart, enginePath, SAVES, SETTINGS } from './start.ts';
 
@@ -40,7 +40,9 @@ function startingSettings(data: Uint8Array | undefined, defaults: [string, numbe
  * `name`, their account's.
  *
  * The keys go to the engine as SDL scancodes (`keys.ts`); the mouse, once the page has handed it
- * over, as its movement, its buttons in SDL's numbering (the browser's plus one) and its wheel.
+ * over, as its movement, its buttons in SDL's numbering (the browser's plus one) and its wheel. A
+ * settings file the Keys dialog writes (`changed`) goes to the engine as the settings in it that
+ * differ from those it plays with.
  */
 export async function startDoom(
   { game, sound, log, kept, onKeep, name, online, servers }: StartOptions<Wad>,
@@ -63,8 +65,9 @@ export async function startDoom(
     return data ? [{ path: enginePath(name), data }] : [];
   });
   const saves = kept.filter((file) => !Object.values(SETTINGS).some((each) => each.main === file.name || each.crispy === file.name));
-  // The drawing of the keys shows the settings the game starts with, and those it writes.
-  heardKept(engine, kept);
+  // The player's settings files as they were last kept, the game's writes and the Keys dialog's: a
+  // file the dialog writes differs from them only in what it changed.
+  const playing = new Map([main, crispy].map((name) => [name, settingsOf(new TextDecoder().decode(kept.find((file) => file.name === name)?.data ?? new Uint8Array()))]));
   let post: ((input: DoomInput) => void) | undefined;
   const running = await startWorkerGame<DoomStart>('doom', 'engine', {
     payload: {
@@ -103,18 +106,20 @@ export async function startDoom(
     sound,
     log,
     onKeep: (written: Written) => {
-      heardWritten(engine, written);
+      for (const file of written.files) if (file.name === main || file.name === crispy) playing.set(file.name, settingsOf(new TextDecoder().decode(file.data)));
       onKeep?.(written);
     },
     online,
     servers,
   });
-  heardRunning({ engine, post: (input) => post?.(input) });
   return {
     ...running,
-    stop() {
-      heardRunning(undefined);
-      running.stop?.();
+    changed({ name, data }) {
+      if (name !== main && name !== crispy) return;
+      const now = settingsOf(new TextDecoder().decode(data));
+      const was = playing.get(name);
+      for (const [setting, value] of now) if (was?.get(setting) !== value) post?.({ set: { name: setting, value } });
+      playing.set(name, now);
     },
   };
 }

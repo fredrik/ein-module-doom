@@ -40,15 +40,15 @@ export const SAVES = '/saves';
  * The files the player keeps of a game, by their names in their saves folder of it (the adapter's
  * `kept`): Doom's saves, `doomsav<slot>.dsg`, Heretic's, `hticsav<slot>.hsg`, and Hexen's, a folder
  * for each slot (`slot<slot>/`) of its `hex<slot>.hxs` and a `hex<slot><map>.hxs` for each map it
- * keeps; Crispy's save pages number the slots on past 9. The settings files (`SETTINGS`) are the
- * player's whatever WAD they play, kept once in `~/.doom` (`SHARED`).
+ * keeps; Crispy's save pages number the slots on past 9. The settings files (`SETTINGS`, which
+ * `SETTINGS_FILE` matches) are kept beside the saves, each WAD's its own.
  */
 export const KEPT = /^(doomsav\d+\.dsg|hticsav\d+\.hsg|slot\d+\/hex\d+\.hxs|(crispy-)?(doom|heretic|hexen)\.cfg|default\.cfg)$/;
-export const SHARED = /^((crispy-)?(doom|heretic|hexen)\.cfg|default\.cfg)$/;
+export const SETTINGS_FILE = /^((crispy-)?(doom|heretic|hexen)\.cfg|default\.cfg)$/;
 
 /** Where a kept file is in the engine's file system: a settings file in `/`, a save in `SAVES`, a Hexen slot's files beside the others. */
 export function enginePath(name: string): string {
-  if (SHARED.test(name)) return `/${name}`;
+  if (SETTINGS_FILE.test(name)) return `/${name}`;
   return `${SAVES}/${name.slice(name.lastIndexOf('/') + 1)}`;
 }
 

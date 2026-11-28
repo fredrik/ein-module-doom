@@ -144,8 +144,8 @@ Crispy has pages of six slots each. A Doom slot is a file, `doomsav<slot>.dsg`, 
 `hticsav<slot>.hsg`; a Hexen slot is a folder, `slot<slot>/`, of the files Hexen keeps for it, one
 for the slot and one for each map of the hub it remembers.
 
-The settings are yours whatever WAD you play, kept once in `.doom/`, above the saves, two files for
-each game: the game's own, `default.cfg`, `heretic.cfg` or `hexen.cfg`, with the volumes, the screen
+The settings are kept beside the saves, each WAD's its own, so a change made playing one WAD stays
+with it. They are two files: the game's own, `default.cfg`, `heretic.cfg` or `hexen.cfg`, with the volumes, the screen
 size, messages and the keys bound, and Crispy's, `crispy-doom.cfg`, `crispy-heretic.cfg` or
 `crispy-hexen.cfg`, with Crispy's further ones. Until you change them, mouse look is on, the games
 are drawn at 16:9 and as many frames as the screen shows, and they play with the Crispness the
