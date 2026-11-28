@@ -5,7 +5,7 @@ import { WHEEL_DOWN, WHEEL_UP } from './keys.ts';
 
 /**
  * The games on a touch screen, beside the game: on the left a d-pad that walks forward and back on
- * the arrows, which also move through the game's menus, and strafes, with Menu, OK and Map over it;
+ * the arrows, which also move through the game's menus, and turns, with Menu, OK and Map over it;
  * on the right Fire, Use, Jump (Heretic's Fly, up on its wings), Run while held, and Weapon, the
  * next one. Each presses the player's key of its control (`binds.ts`); Weapon turns the wheel the way
  * the player's next weapon is on. A finger dragged over the game turns and looks as the mouse does.
@@ -41,6 +41,8 @@ function controls(game: Game, kept: KeptFiles): { left: TouchControl[]; right: T
   // Forward and back on the arrows first, Crispy's own, which its menus move on too.
   const forward = { name: 'Forward', settings: ['key_up', 'key_alt_up'] };
   const back = { name: 'Back', settings: ['key_down', 'key_alt_down'] };
+  const turnLeft = { name: 'Turn left', settings: ['key_left'] };
+  const turnRight = { name: 'Turn right', settings: ['key_right'] };
   const up = ours.jump ?? ours.fly;
   const left: TouchControl[] = [
     pill('menu', 25, 30, 36, 'Escape', 'Menu'),
@@ -56,8 +58,8 @@ function controls(game: Game, kept: KeptFiles): { left: TouchControl[]; right: T
       keys: {
         up: key(forward, 'ArrowUp'),
         down: key(back, 'ArrowDown'),
-        left: key(ours.left, 'KeyA'),
-        right: key(ours.right, 'KeyD'),
+        left: key(turnLeft, 'ArrowLeft'),
+        right: key(turnRight, 'ArrowRight'),
       },
     },
   ];

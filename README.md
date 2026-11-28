@@ -70,7 +70,7 @@ them back.
 
 On a phone or a tablet the game is played full screen, the screen turned on its side, with
 controls beside it. On the left a d-pad walks forward and back, and through the game's menus, and
-strafes; over it **Menu** is Escape, **OK** chooses in a menu (Enter, which in Heretic and Hexen
+turns; over it **Menu** is Escape, **OK** chooses in a menu (Enter, which in Heretic and Hexen
 also uses the artifact), and **Map** shows the map. On the right are **Fire**, **Use**, **Jump**
 (Heretic's **Fly**, up on its wings), **Run**, held down while running, and **Weapon**, the next
 one. A finger dragged over the game turns and looks around as the mouse does: across the frame is
