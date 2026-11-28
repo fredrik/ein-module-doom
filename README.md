@@ -70,11 +70,12 @@ them back.
 
 On a phone or a tablet the game is played full screen, the screen turned on its side, with
 controls beside it. On the left a d-pad walks forward and back, and through the game's menus, and
-turns; over it **Menu** is Escape, **OK** chooses in a menu (Enter, which in Heretic and Hexen
+turns, slowly near its middle and faster further out, and a tap in its middle uses; over it **Menu** is Escape, **OK** chooses in a menu (Enter, which in Heretic and Hexen
 also uses the artifact), and **Map** shows the map. On the right are **Fire**, **Use**, **Jump**
 (Heretic's **Fly**, up on its wings), **Run**, held down while running, and **Weapon**, the next
-one. A finger dragged over the game turns and looks around as the mouse does: across the frame is
-about half a turn. Each control presses your key of what it does, so a key changed in **Keys** is
+one. By the game's right edge a slider looks up and down, faster the further from its middle, and
+slid a little left jumps, right fires. A finger dragged over the game turns and looks around as the
+mouse does: across the frame is about half a turn. Each control presses your key of what it does, so a key changed in **Keys** is
 the one it presses too. **Edit controls**, under the game paused, hides, moves, sizes and renames
 them, for everyone who plays the WAD.
 

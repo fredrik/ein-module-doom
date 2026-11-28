@@ -5,13 +5,30 @@ import { WHEEL_DOWN, WHEEL_UP } from './keys.ts';
 
 /**
  * The games on a touch screen, beside the game: on the left a d-pad that walks forward and back on
- * the arrows, which also move through the game's menus, and turns, with Menu, OK and Map over it;
+ * the arrows, which also move through the game's menus, and turns, slowly near its middle and faster
+ * further out, a tap in its middle using, with Menu, OK and Map over it; by the game's edge a slider
+ * that looks up and down, slid aside to jump or fire;
  * on the right Fire, Use, Jump (Heretic's Fly, up on its wings), Run while held, and Weapon, the
  * next one. Each presses the player's key of its control (`binds.ts`); Weapon turns the wheel the way
  * the player's next weapon is on. A finger dragged over the game turns and looks as the mouse does.
  */
 
 const RED = '#c8342e';
+
+/**
+ * How fast the d-pad turns with the thumb at its rim, in the mouse's counts a second: about 240° a
+ * second, as the keyboard's arrows turn. At 2900 a second a tic of Crispy's 35 gets 83 counts,
+ * which its acceleration makes 2 × 83 − 10 = 156, of 8 angle units each: 1248 units a tic, 43680
+ * a second of the 65536 of a whole turn. Near the middle the counts stay under the acceleration's
+ * threshold, a few degrees a second.
+ */
+const TURN = 2900;
+
+/**
+ * How fast the slider looks up or down with the thumb at an end, in the mouse's counts a second:
+ * the view's whole pitch, 1600 counts where mouse look is on, in a second.
+ */
+const AIM = 1600;
 
 /** The key of `control` the player plays `engine` with, else `fallback`. */
 function keyOf(settings: Map<string, string> | undefined, engine: Engine, control: Control, fallback: string): string {
@@ -61,12 +78,25 @@ function controls(game: Game, kept: KeptFiles): { left: TouchControl[]; right: T
         left: key(turnLeft, 'ArrowLeft'),
         right: key(turnRight, 'ArrowRight'),
       },
+      turn: TURN,
+      center: { key: key(ours.use, 'KeyE'), label: 'Use' },
     },
   ];
+  const jump = key(up, 'Space');
   const right: TouchControl[] = [
+    {
+      kind: 'slider',
+      id: 'aim',
+      x: -22,
+      y: 110,
+      size: 130,
+      look: AIM,
+      keys: { left: jump, right: key(ours.fire, 'ControlLeft') },
+      labels: { left: engine === 'heretic' ? 'Fly' : 'Jump', right: 'Fire' },
+    },
     round('fire', 60, 150, 50, key(ours.fire, 'ControlLeft'), 'Fire', RED),
     round('use', 18, 128, 30, key(ours.use, 'KeyE'), 'Use'),
-    round('jump', 72, 96, 32, key(up, 'Space'), engine === 'heretic' ? 'Fly' : 'Jump'),
+    round('jump', 72, 96, 32, jump, engine === 'heretic' ? 'Fly' : 'Jump'),
     round('run', 28, 88, 30, key(ours.run, 'ShiftRight'), 'Run'),
     round('weapon', 56, 52, 28, nextWeapon(settings, engine), 'Weapon'),
   ];
