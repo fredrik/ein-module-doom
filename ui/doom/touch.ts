@@ -6,14 +6,11 @@ import { WHEEL_DOWN, WHEEL_UP } from './keys.ts';
 /**
  * The games on a touch screen, beside the game: on the left a d-pad that walks forward and back on
  * the arrows, which also move through the game's menus, and turns, slowly near its middle and faster
- * further out, a tap in its middle using, with Menu, OK and Map over it; by the game's edge a slider
- * that looks up and down, slid aside to jump or fire;
- * on the right Fire, Use, Jump (Heretic's Fly, up on its wings), Run while held, and Weapon, the
- * next one. Each presses the player's key of its control (`binds.ts`); Weapon turns the wheel the way
+ * further out, a tap in its middle using, with Menu, OK and Map over it; on the right a slider that
+ * looks up and down and levels the view as it is let go, slid aside to jump (Heretic's Fly, up on its
+ * wings) or fire, with Weapon, the next one, above it and Run, on until tapped again, below. Each presses the player's key of its control (`binds.ts`); Weapon turns the wheel the way
  * the player's next weapon is on. A finger dragged over the game turns and looks as the mouse does.
  */
-
-const RED = '#c8342e';
 
 /**
  * How fast the d-pad turns with the thumb at its rim, in the mouse's counts a second: about 240° a
@@ -45,7 +42,7 @@ function controls(game: Game, kept: KeptFiles): { left: TouchControl[]; right: T
   const ours = CONTROLS[engine];
   const key = (control: Control, fallback: string) => keyOf(settings, engine, control, fallback);
   const pill = (id: string, x: number, y: number, size: number, key: string, label: string): TouchControl => ({ kind: 'button', id, x, y, size, key, label, shape: 'pill' });
-  const round = (id: string, x: number, y: number, size: number, key: string, label: string, color?: string): TouchControl => ({
+  const round = (id: string, x: number, y: number, size: number, key: string, label: string, toggle = false): TouchControl => ({
     kind: 'button',
     id,
     x,
@@ -53,7 +50,7 @@ function controls(game: Game, kept: KeptFiles): { left: TouchControl[]; right: T
     size,
     key,
     label,
-    ...(color ? { color } : {}),
+    ...(toggle ? { toggle } : {}),
   });
   // Forward and back on the arrows first, Crispy's own, which its menus move on too.
   const forward = { name: 'Forward', settings: ['key_up', 'key_alt_up'] };
@@ -82,23 +79,20 @@ function controls(game: Game, kept: KeptFiles): { left: TouchControl[]; right: T
       center: { key: key(ours.use, 'KeyE'), label: 'Use' },
     },
   ];
-  const jump = key(up, 'Space');
   const right: TouchControl[] = [
+    round('weapon', 50, 20, 30, nextWeapon(settings, engine), 'Weapon'),
     {
       kind: 'slider',
       id: 'aim',
-      x: -22,
-      y: 110,
-      size: 130,
+      x: 50,
+      y: 100,
+      size: 124,
       look: AIM,
-      keys: { left: jump, right: key(ours.fire, 'ControlLeft') },
+      keys: { left: key(up, 'Space'), right: key(ours.fire, 'ControlLeft') },
       labels: { left: engine === 'heretic' ? 'Fly' : 'Jump', right: 'Fire' },
+      center: key({ name: 'Look center', settings: ['key_lookcenter'] }, 'End'),
     },
-    round('fire', 60, 150, 50, key(ours.fire, 'ControlLeft'), 'Fire', RED),
-    round('use', 18, 128, 30, key(ours.use, 'KeyE'), 'Use'),
-    round('jump', 72, 96, 32, jump, engine === 'heretic' ? 'Fly' : 'Jump'),
-    round('run', 28, 88, 30, key(ours.run, 'ShiftRight'), 'Run'),
-    round('weapon', 56, 52, 28, nextWeapon(settings, engine), 'Weapon'),
+    round('run', 50, 182, 30, key(ours.run, 'ShiftRight'), 'Run', true),
   ];
   return { left, right };
 }

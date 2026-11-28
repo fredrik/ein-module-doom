@@ -45,7 +45,7 @@ export const CONTROLS: Record<Engine, Record<string, Control>> = (() => {
 export const inCrispy = (name: string): boolean =>
   name.startsWith('crispy_') || ['key_map_toggle', 'mouseb_use', 'mouseb_backward', 'mouseb_prevweapon', 'mouseb_nextweapon'].includes(name);
 
-/** Crispy Doom's own defaults for the settings the drawing shows and the touch controls' turns, the same in all three games (`moduleDefaults` changes some). */
+/** Crispy Doom's own defaults for the settings the drawing shows and the touch controls' turns and look center, the same in all three games (`moduleDefaults` changes some). */
 const DEFAULTS: Record<string, number> = {
   key_up: 72,
   key_alt_up: 17,
@@ -53,6 +53,7 @@ const DEFAULTS: Record<string, number> = {
   key_alt_down: 31,
   key_left: 75,
   key_right: 77,
+  key_lookcenter: 79,
   key_strafeleft: 51,
   key_alt_strafeleft: 30,
   key_straferight: 52,
