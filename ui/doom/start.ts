@@ -24,7 +24,10 @@ export type DoomStart = {
  * What the page sends the worker beyond the kit's input: the wheel turned, up above 0 and down
  * below, and a setting changed in the Keys dialog, as the settings file has it (`key_up`, `72`).
  */
-export type DoomInput = { wheel?: number; set?: { name: string; value: string } };
+export type DoomInput = {
+  wheel?: number;
+  set?: { name: string; value: string };
+};
 
 /** Each engine's settings files: its own, with the keys bound, and Crispy's, with Crispy's settings (`crispy_mouselook`). */
 export const SETTINGS: Record<Engine, { main: string; crispy: string }> = {
@@ -44,7 +47,7 @@ export const SAVES = '/saves';
  * `SETTINGS_FILE` matches) are kept beside the saves, each WAD's its own.
  */
 export const KEPT = /^(doomsav\d+\.dsg|hticsav\d+\.hsg|slot\d+\/hex\d+\.hxs|(crispy-)?(doom|heretic|hexen)\.cfg|default\.cfg)$/;
-export const SETTINGS_FILE = /^((crispy-)?(doom|heretic|hexen)\.cfg|default\.cfg)$/;
+const SETTINGS_FILE = /^((crispy-)?(doom|heretic|hexen)\.cfg|default\.cfg)$/;
 
 /** Where a kept file is in the engine's file system: a settings file in `/`, a save in `SAVES`, a Hexen slot's files beside the others. */
 export function enginePath(name: string): string {

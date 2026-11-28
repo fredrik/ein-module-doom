@@ -13,8 +13,8 @@
 // GNU General Public License for more details.
 //
 // DESCRIPTION:
-//	The server of a game EiN hosts, for the doom-server service's worker
-//	(lib/server-worker.ts), in place of Crispy's dedicated server
+//	The server of a game EiN hosts, which the doom-server service runs in
+//	a worker of its own (lib/server.ts), in place of Crispy's dedicated server
 //	(d_dedicated.c, net_dedicated.c): Crispy's own server, which runs
 //	no game, only passes each player's ticcmds to the others, with no
 //	loop of its own. ein_start sets it up with the game's settings;
