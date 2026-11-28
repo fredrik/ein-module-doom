@@ -3,7 +3,7 @@ import type { RunningGame, StartOptions, Written } from '@games/adapter';
 import { startWorkerGame } from '@games/worker';
 import type { Wad } from '../../lib/api.ts';
 import { inCrispy, moduleDefaults, settingsOf, withSetting } from './binds.ts';
-import { scancode } from './keys.ts';
+import { scancode, WHEEL_DOWN, WHEEL_UP } from './keys.ts';
 import { type DoomInput, type DoomStart, enginePath, SAVES, SETTINGS } from './start.ts';
 
 /** Where the module's built engines sit in EiN's tree: `doom`, `heretic` and `hexen`, each a glue and its wasm. */
@@ -39,8 +39,9 @@ function startingSettings(data: Uint8Array | undefined, defaults: [string, numbe
  * through to where the others are first (`engine/ein_net.c`). With others the player plays under
  * `name`, their account's.
  *
- * The keys go to the engine as SDL scancodes (`keys.ts`); the mouse, once the page has handed it
- * over, as its movement, its buttons in SDL's numbering (the browser's plus one) and its wheel. A
+ * The keys go to the engine as SDL scancodes (`keys.ts`), but for the touch controls' turns of the
+ * wheel (`WHEEL_UP`, `WHEEL_DOWN`); the mouse, once the page has handed it over, as its movement,
+ * its buttons in SDL's numbering (the browser's plus one) and its wheel. A
  * settings file the Keys dialog writes (`changed`) goes to the engine as the settings in it that
  * differ from those it plays with.
  */
@@ -94,7 +95,11 @@ export async function startDoom(
         return true;
       };
       return {
-        key: (pressed, code) => press(pressed, scancode(code)),
+        key(pressed, code) {
+          if (code !== WHEEL_UP && code !== WHEEL_DOWN) return press(pressed, scancode(code));
+          if (pressed) post?.({ wheel: code === WHEEL_UP ? 1 : -1 });
+          return true;
+        },
         button(pressed, button) {
           send({ type: 'button', pressed, button: button + 1 });
           return true;

@@ -111,6 +111,13 @@ const KEYS: Record<string, [scancode: number, setting: number]> = {
   AltRight: [230, 56],
 };
 
+/**
+ * The wheel turned up and down, as keys a touch control presses (`touch.ts`): names no keyboard's
+ * key has, which the engine hears as one turn of the wheel each time one goes down.
+ */
+export const WHEEL_UP = 'WheelUp';
+export const WHEEL_DOWN = 'WheelDown';
+
 /** The SDL scancode the engine takes for a physical key, or undefined for one the game has no use for. */
 export const scancode = (code: string): number | undefined => KEYS[code]?.[0];
 

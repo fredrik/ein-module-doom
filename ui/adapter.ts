@@ -5,6 +5,7 @@ import type { Game } from '../lib/api.ts';
 import { startDoom } from './doom/engine.ts';
 import { DoomPad } from './doom/pad.tsx';
 import { KEPT } from './doom/start.ts';
+import { touch } from './doom/touch.ts';
 
 /**
  * Doom, Heretic and Hexen on the games module's page for a game and its dashboard card: a game is a
@@ -37,6 +38,7 @@ export const adapter: GameAdapter<Game> = {
       { key: 'F3', icon: 'folder-open', label: 'Load' },
     ],
   },
+  touch,
   pointer: true,
   kept: { pattern: KEPT, depth: 1 },
 };

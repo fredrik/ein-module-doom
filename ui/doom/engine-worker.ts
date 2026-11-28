@@ -47,6 +47,11 @@ let boot: Boot<DoomStart>;
 let drawn = 0;
 const frames = new FrameCanvas(640, 480);
 let sound: ((count: number) => Int16Array<ArrayBuffer>) | undefined;
+/**
+ * What the mouse moved by short of a whole count, carried to its next movement: the engine counts
+ * whole ones, and a finger looking over a touch screen moves it by fractions.
+ */
+const carry = { x: 0, y: 0 };
 
 /** When each file the game may write was last seen written, as its modification time and size: those it was given count as seen. */
 const seen = new Map<string, string>();
@@ -192,7 +197,13 @@ const engine: Engine<DoomStart> = {
   },
   sound: (count) => sound?.(count),
   key: (pressed, scancode) => game._ein_key(pressed ? 1 : 0, scancode),
-  mouse: (dx, dy) => game._ein_mouse(dx, dy),
+  mouse(dx, dy) {
+    const x = Math.trunc(dx + carry.x);
+    const y = Math.trunc(dy + carry.y);
+    carry.x += dx - x;
+    carry.y += dy - y;
+    game._ein_mouse(x, y);
+  },
   button: (pressed, button) => game._ein_button(pressed ? 1 : 0, button),
   input(data) {
     const input = data as DoomInput;

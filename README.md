@@ -39,7 +39,7 @@ thread.
 ## Install
 
 It needs an EiN whose core has module API 0.15.77 or later, which gives a module its Web Workers,
-and EiN's games module (`games`, 0.1.3-dev.8 or later, which hosts a game that is one file). As an administrator, open **Settings →
+and EiN's games module (`games`, 0.1.3-dev.29 or later, which gives a game its touch controls). As an administrator, open **Settings →
 Modules**, choose **Install**, and give `https://github.com/fredrik/ein-module-doom` under **From a
 repository**.
 
@@ -67,6 +67,16 @@ and Space goes up, as in Quake: Doom and Hexen jump, Heretic, which does not, fl
 wings. Heretic and Hexen also fly and use their artifacts from the keyboard. While the game
 has the focus it takes these keys before EiN does, Alt+letter included; click outside it to give
 them back.
+
+On a phone or a tablet the game is played full screen, the screen turned on its side, with
+controls beside it. On the left a d-pad walks forward and back, and through the game's menus, and
+strafes; over it **Menu** is Escape, **OK** chooses in a menu (Enter, which in Heretic and Hexen
+also uses the artifact), and **Map** shows the map. On the right are **Fire**, **Use**, **Jump**
+(Heretic's **Fly**, up on its wings), **Run**, held down while running, and **Weapon**, the next
+one. A finger dragged over the game turns and looks around as the mouse does: across the frame is
+about half a turn. Each control presses your key of what it does, so a key changed in **Keys** is
+the one it presses too. **Edit controls**, under the game paused, hides, moves, sizes and renames
+them, for everyone who plays the WAD.
 
 Where a keyboard plays, the page's header shows the keys and the mouse the game is played with. The
 game has no menu to change them in, so **Keys**, in the ⋮ menu, is where they change: click a key,
@@ -221,6 +231,7 @@ each player's, and loading one needs every player to have it.
 | `ui/doom/keys.ts`                          | Browser key codes to SDL's scancodes, which the engine takes, and to the numbers the settings files keep keys as.                                                                                                                      |
 | `ui/doom/binds.ts`                         | The player's keys and mouse buttons out of the settings files, and a key changed in the Keys dialog, written back and handed to the game.                                                                                              |
 | `ui/doom/pad.tsx`                          | The drawing of the keyboard and the mouse with the player's keys, in the page's header and the Keys dialog, where a click and a key change one.                                                                                        |
+| `ui/doom/touch.ts`                         | The controls on a touch screen beside the game, pressing the player's keys, and how far a finger dragged over the game turns it.                                                                                                       |
 | `bin/doom-wads`                            | Lists the WADs with their titles, title screens and games, and the free game data not fetched yet, for the Games page, a WAD's page and the card's choice of game.                                                                     |
 | `lib/wads.ts`, `lib/api.ts`                | Where the WADs are, the games known by name, the game a WAD is played on and the IWAD a PWAD is, the game data offered, and the shape `doom-wads` answers in.                                                                          |
 | `lib/titlepic.ts`                          | Draws a WAD's title screen out of Doom's `TITLEPIC` or Heretic's and Hexen's `TITLE` and its palette, as a PNG.                                                                                                                        |
