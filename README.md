@@ -191,7 +191,7 @@ Games page knows a WAD by its first bytes, `IWAD` or `PWAD`; it is uploaded and 
 The WADs are kept in `/groups/users/doom`, the household's shared folder, so everyone with an
 account plays the same ones and may add to them, and they stay when the module is updated or
 installed again. **Delete game**, in the ⋮ menu of a WAD's page, deletes it for everyone; the free
-game data is offered again once one of its WADs is gone. In EiN's terminal, `doom-fetch` with
+game data is offered again once one of its WADs is gone. In EiN's terminal, `games-fetch doom` with
 `freedoom1.wad`, `freedoom2.wad`, `heretic1.wad` or `hexen.wad` fetches it, as **Download** does.
 
 Strife runs on Crispy Doom too, but this module does not build it: its WADs are left off the Games
@@ -235,7 +235,7 @@ each player's, and loading one needs every player to have it.
 | `bin/doom-wads`                            | Lists the WADs with their titles, title screens and games, and the free game data not fetched yet, for the Games page, a WAD's page and the card's choice of game.                                                                     |
 | `lib/wads.ts`, `lib/api.ts`                | Where the WADs are, the games known by name, the game a WAD is played on and the IWAD a PWAD is, the game data offered, and the shape `doom-wads` answers in.                                                                          |
 | `lib/titlepic.ts`                          | Draws a WAD's title screen out of Doom's `TITLEPIC` or Heretic's and Hexen's `TITLE` and its palette, as a PNG.                                                                                                                        |
-| `bin/doom-fetch`                           | Fetches Freedoom, Heretic's shareware or Hexen's demo into the WAD folder when Download is chosen, checked against its SHA-256.                                                                                                        |
+| `bin/doom-fetch`                           | Fetches Heretic's shareware into the WAD folder for `games-fetch`, its installer split in two; the drop-in's `offers` say the rest, which `games-fetch` fetches itself.                                                                |
 | `bin/doom-server`, `services/doom-server/` | The service that runs the hosted games with the games module's `GameServers`: `lib/server.ts` runs each server in a worker of its own with the games module's `startWasmServer`.                                                       |
 | `engine/ein_main.c`                        | The engine's start and tick for the worker, in place of Crispy's `i_main.c`.                                                                                                                                                           |
 | `engine/ein_video.c`                       | The frame and the input for the worker, in place of Crispy's `i_video.c`: the 8-bit frame as R, G, B, A bytes, the keys and the mouse as SDL's events.                                                                                 |

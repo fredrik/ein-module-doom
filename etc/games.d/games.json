@@ -5,6 +5,42 @@
   "list": "doom-wads",
   "fetch": "doom-fetch",
   "folder": "/groups/users/doom",
+  "offers": [
+    {
+      "id": "freedoom1.wad",
+      "title": "Freedoom: Phase 1",
+      "about": "Free game data for Doom's engine: Phase 1 plays as Doom, Phase 2 as Doom II. Fetching one fetches both.",
+      "download": 24143781,
+      "url": "https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip",
+      "sha256": "3f9b264f3e3ce503b4fb7f6bdcb1f419d93c7b546f4df3e874dd878db9688f59",
+      "keep": [{ "from": "freedoom-0.13.0/freedoom1.wad", "to": "freedoom1.wad" }, { "from": "freedoom-0.13.0/freedoom2.wad", "to": "freedoom2.wad" }]
+    },
+    {
+      "id": "freedoom2.wad",
+      "title": "Freedoom: Phase 2",
+      "about": "Free game data for Doom's engine: Phase 1 plays as Doom, Phase 2 as Doom II. Fetching one fetches both.",
+      "download": 24143781,
+      "url": "https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip",
+      "sha256": "3f9b264f3e3ce503b4fb7f6bdcb1f419d93c7b546f4df3e874dd878db9688f59",
+      "keep": [{ "from": "freedoom-0.13.0/freedoom2.wad", "to": "freedoom2.wad" }, { "from": "freedoom-0.13.0/freedoom1.wad", "to": "freedoom1.wad" }]
+    },
+    {
+      "id": "heretic1.wad",
+      "title": "Heretic (shareware)",
+      "about": "The first episode of Raven Software's Heretic, its shareware release, which Raven let anyone play and pass on.",
+      "download": 2898794,
+      "keep": [{ "to": "heretic1.wad" }]
+    },
+    {
+      "id": "hexen.wad",
+      "title": "Hexen (demo)",
+      "about": "The first four levels of Raven Software's Hexen, its demo, which Raven let anyone play and pass on.",
+      "download": 5664734,
+      "url": "https://ftp.fu-berlin.de/pc/msdos/games/idgames/idstuff/hexen/hexndemo.zip",
+      "sha256": "469ee3a254959d2fca624aec7391292fbd1ac3ebd9074b65f05cbc74de3c4572",
+      "keep": [{ "from": "HEXEN.WAD", "to": "hexen.wad" }]
+    }
+  ],
   "drops": [
     { "place": "module", "label": "an IWAD, a whole game of Doom, Heretic or Hexen", "name": "\\.wad$", "magic": [{ "at": 0, "text": "IWAD" }] },
     { "place": "module", "label": "a PWAD, levels for one of them", "name": "\\.wad$", "magic": [{ "at": 0, "text": "PWAD" }] }

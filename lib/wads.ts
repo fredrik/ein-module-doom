@@ -1,34 +1,14 @@
 import type { Command, NodeAttrs } from '@ein/client';
-import type { Engine, Game, OfferedWad, Wad } from './api.ts';
+import { offeredGames } from '@games/offers';
+import type { Engine, Game, Wad } from './api.ts';
 import { rawTitlePng, titlePng } from './titlepic.ts';
 
 /**
  * Where the game data is: a folder in the household's shared home, so everyone signed in plays
- * the same WADs and may add to them. The game data offered (`OFFERS`) is fetched here by
- * `doom-fetch`, and what is dropped on the Games page is uploaded here.
+ * the same WADs and may add to them. The free game data the module's drop-in offers is fetched here
+ * by `games-fetch`, and what is dropped on the Games page is uploaded here.
  */
 export const WADS = '/groups/users/doom';
-
-/** Free game data `doom-fetch` fetches, offered while one of its WADs is not here. */
-type Offer = { about: string; wads: string[]; download: number };
-
-const OFFERS: Offer[] = [
-  {
-    about: "Free game data for Doom's engine: Phase 1 plays as Doom, Phase 2 as Doom II. Fetching one fetches both.",
-    wads: ['freedoom1.wad', 'freedoom2.wad'],
-    download: 24_143_781,
-  },
-  {
-    about: "The first episode of Raven Software's Heretic, its shareware release, which Raven let anyone play and pass on.",
-    wads: ['heretic1.wad'],
-    download: 2_898_794,
-  },
-  {
-    about: "The first four levels of Raven Software's Hexen, its demo, which Raven let anyone play and pass on.",
-    wads: ['hexen.wad'],
-    download: 5_664_734,
-  },
-];
 
 /**
  * The IWADs known by name, with their titles, in the order they came out, which is the list's, and
@@ -262,7 +242,7 @@ async function titlePicture(cmd: Command, wads: WadDirectory[]): Promise<string 
 const playable = (name: string): boolean => /\.wad$/i.test(name) && !OTHER_GAMES[name.toLowerCase()];
 
 /**
- * The WADs in `WADS`, known IWADs first, then the free game data offered whose WADs are not there,
+ * The WADs in `WADS`, known IWADs first, then the free game data the drop-in offers that is not there,
  * as `doom-wads` lists them. A file that is not a WAD, and a WAD of Strife (`OTHER_GAMES`), which
  * this module does not play, are left out. With `only`, a WAD's path in `WADS`, that WAD alone, or
  * none when it is no WAD the module plays: what someone who opened a share link to it reads, who may
@@ -281,16 +261,7 @@ export async function findWads(cmd: Command, only?: string): Promise<Game[]> {
   // No folder yet is no WADs yet: a fetch or a drop makes it.
   const children = await cmd.sys.vfs.children(cmd.access, WADS).catch(() => []);
   const names = children.filter((child) => child.node.type === 'file' && playable(child.name)).map((child) => child.name);
-  const offered = OFFERS.flatMap((offer) =>
-    offer.wads.filter((wad) => !names.some((name) => name.toLowerCase() === wad)).map((wad): OfferedWad => ({
-      id: wad,
-      // The Hexen offered is its demo.
-      title: wad === 'hexen.wad' ? HEXEN_DEMO.title : known(wad)?.title ?? wad,
-      state: 'offered',
-      about: offer.about,
-      download: offer.download,
-    }))
-  );
+  const offered = await offeredGames(cmd, 'doom');
   return [...await readWads(cmd, names), ...offered];
 }
 
