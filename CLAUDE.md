@@ -67,5 +67,18 @@ Three layers, each with a different runtime:
 
 - WAD files are never committed (`.gitignore` excludes `*.wad`); game data lives in EiN's tree.
 - Licence is GPL-2.0-or-later. New C files carry the GPL header used by the existing `engine/*.c` files.
-- A release is a commit `release vX.Y.Z` that bumps only `version` in `mod.json`, with an annotated tag of the same name on that commit. Release notes live on GitHub's releases page, not in the repository.
 - Comments and the README are written as plain descriptive prose about what a thing is for; match that voice when editing them.
+
+## Releasing
+
+A release ("release X", "do X", "bump to X") is these steps, in order:
+
+1. Bump `version` in `mod.json`, and nothing else.
+2. Commit straight on `main` as `release vX.Y.Z`, without a pull request.
+3. Tag that commit: `git tag -a vX.Y.Z -m "doom X.Y.Z"`.
+4. Push both: `git push origin main vX.Y.Z`.
+5. Publish a GitHub release for the tag, with short notes of what changed since the last one, citing pull request numbers: `gh release create vX.Y.Z --verify-tag --title vX.Y.Z --notes-file <notes>`.
+
+The release notes on GitHub's releases page are the only changelog. `README.md` links to that page; don't add a list of changes back to it.
+
+When a release goes out without `deno task check` or the smoke test having been run, say so.
