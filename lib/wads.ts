@@ -244,14 +244,14 @@ const playable = (name: string): boolean => /\.wad$/i.test(name) && !OTHER_GAMES
 /**
  * The WADs in `WADS`, known IWADs first, then the free game data the drop-in offers that is not there,
  * as `doom-wads` lists them. A file that is not a WAD, and a WAD of Strife (`OTHER_GAMES`), which
- * this module does not play, are left out. With `only`, a WAD's path in `WADS`, that WAD alone, or
+ * this module does not play, are left out. With `only`, a WAD's path in `WADS` as `games-of` gives it, below `WADS` and not hidden, that WAD alone, or
  * none when it is no WAD the module plays: what someone who opened a share link to it reads, who may
  * not list `WADS`, so a PWAD shared has no IWAD for them.
  */
 export async function findWads(cmd: Command, only?: string): Promise<Game[]> {
   if (only !== undefined) {
     const name = only.slice(WADS.length + 1);
-    if (!only.startsWith(`${WADS}/`) || !name || name.includes('/') || !playable(name)) return [];
+    if (!name || name.includes('/') || !playable(name)) return [];
     const node = await cmd.sys.vfs.get(cmd.access, only).catch(() => undefined);
     if (node?.type !== 'file') return [];
     const listed = await cmd.sys.vfs.children(cmd.access, WADS).catch(() => undefined);

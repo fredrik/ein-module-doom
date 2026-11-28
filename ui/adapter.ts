@@ -1,5 +1,3 @@
-import { shq } from '@ein/ui/lib';
-import { execCommand } from '@ein/ui/signals';
 import type { GameAdapter } from '@games/adapter';
 import type { Game } from '../lib/api.ts';
 import { startDoom } from './doom/engine.ts';
@@ -16,9 +14,6 @@ import { touch } from './doom/touch.ts';
 export const adapter: GameAdapter<Game> = {
   module: 'doom',
   title: 'Doom',
-  list: (path) => execCommand<Game[]>(path ? `doom-wads ${shq(path)}` : 'doom-wads'),
-  // A game is listed by its WAD, so it can be shared by a link to it, its hosted games with it.
-  shares: true,
   async start({ game, ...options }) {
     if (game.state !== 'installed') {
       throw new Error(`${game.title} is not here yet`);
