@@ -39,9 +39,9 @@ thread.
 ## Install
 
 It needs an EiN whose core has module API 0.15.77 or later, which gives a module its Web Workers,
-and EiN's games module (`games`, 0.1.3-dev.29 or later, which gives a game its touch controls). As an administrator, open **Settings →
-Modules**, choose **Install**, and give `https://github.com/fredrik/ein-module-doom` under **From a
-repository**.
+and EiN's games module (`games`, 0.2.0-dev.7 or later, which gives a game its touch controls). As
+an administrator, open **Settings → Modules**, choose **Install**, and give
+`https://github.com/fredrik/ein-module-doom` under **From a repository**.
 
 The games are on the **Games** page, under Browse in the sidebar, a card each. The module comes with
 no game data. Until it is there, the Games page offers free game data under **Free downloads**:
@@ -222,7 +222,7 @@ each player's, and loading one needs every player to have it.
 | Path                                       | What it is for                                                                                                                                                                                                                         |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `mod.json`                                 | The manifest: the games module it needs, the engine's worker, and the routes of a WAD's page and the dashboard card.                                                                                                                   |
-| `etc/games.d/games.json`                   | What the games module knows of the module: its title, icon and route, its list and fetch commands, its WAD folder, the WADs it takes when dropped, and how its games are played together.                                              |
+| `etc/games.d/games.json`                   | What the games module knows of the module: its title, icon and route, its list and fetch commands, its WAD folder, the free game data it offers, the WADs it takes when dropped, and how its games are played together.                |
 | `etc/games.d/help.md`                      | What the Games page's help says of the WADs to drop.                                                                                                                                                                                   |
 | `ui/pages/game.tsx`                        | A WAD's page, `/games/doom/<WAD>`: the games module's page for a game, with the module's adapter.                                                                                                                                      |
 | `ui/cards/demo.tsx`                        | The dashboard card, offered in `etc/dashboard.d/cards.json`: the games module's demo card, a game running its demos.                                                                                                                   |
@@ -235,7 +235,7 @@ each player's, and loading one needs every player to have it.
 | `ui/doom/pad.tsx`                          | The drawing of the keyboard and the mouse with the player's keys, in the page's header and the Keys dialog, where a click and a key change one.                                                                                        |
 | `ui/doom/touch.ts`                         | The controls on a touch screen beside the game, pressing the player's keys, and how far a finger dragged over the game turns it.                                                                                                       |
 | `bin/doom-wads`                            | Lists the WADs with their titles, title screens and games, and the free game data not fetched yet, for the Games page, a WAD's page and the card's choice of game.                                                                     |
-| `lib/wads.ts`, `lib/api.ts`                | Where the WADs are, the games known by name, the game a WAD is played on and the IWAD a PWAD is, the game data offered, and the shape `doom-wads` answers in.                                                                          |
+| `lib/wads.ts`, `lib/api.ts`                | Where the WADs are, the games known by name, the game a WAD is played on and the IWAD a PWAD is, the drop-in's free game data not fetched yet, and the shape `doom-wads` answers in.                                                   |
 | `lib/titlepic.ts`                          | Draws a WAD's title screen out of Doom's `TITLEPIC` or Heretic's and Hexen's `TITLE` and its palette, as a PNG.                                                                                                                        |
 | `bin/doom-fetch`                           | Fetches Heretic's shareware into the WAD folder for `games-fetch`, its installer split in two; the drop-in's `offers` say the rest, which `games-fetch` fetches itself.                                                                |
 | `bin/doom-server`, `services/doom-server/` | The service that runs the hosted games with the games module's `GameServers`: `lib/server.ts` runs each server in a worker of its own with the games module's `startWasmServer`.                                                       |
@@ -298,14 +298,16 @@ The smoke test wants a running EiN with the games module, this one and a WAD (`-
 
 ## Releases
 
-A release is the version in `mod.json` and a tag of the same name, such as `v0.3.2`; EiN installs
+A release is the version in `mod.json` and a tag of the same name, such as `v0.11.0`; EiN installs
 the repository as it stands. What each one changed is on the repository's
 [releases page](https://github.com/fredrik/ein-module-doom/releases).
 
 ## Licence
 
-GPL-2.0-or-later, as doomgeneric and Chocolate Doom are: see `LICENSE`. Doom's source is © id
-Software and the Chocolate Doom and doomgeneric authors; their notices are in the source the build
-fetches. Nuked OPL3 (`opl3.c`) is LGPL-2.1-or-later, © Nuke.YKT. `assets/doom.js` is Emscripten's
-runtime, under the MIT licence. Freedoom, which the module fetches when asked and does not ship, is
-under its own BSD-style licence.
+GPL-2.0-or-later, as Crispy Doom and Chocolate Doom, which it is made from, are: see `LICENSE`. The
+games' source is © id Software, Raven Software, and the Chocolate Doom and Crispy Doom authors;
+their notices are in the source the build fetches. Nuked OPL3 (`opl3.c`) is LGPL-2.1-or-later, ©
+Nuke.YKT. The `.js` files in `assets/` are Emscripten's runtime, under the MIT licence. None of the
+game data is shipped: Freedoom, which the Games page offers to fetch, is under its own BSD-style
+licence, and Heretic's shareware and Hexen's demo, offered beside it, are Raven Software's, who let
+anyone play them and pass them on.

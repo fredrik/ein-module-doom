@@ -33,9 +33,9 @@ export type Wad = {
   hostable: boolean;
 };
 
-/** A WAD of the free game data `doom-fetch` fetches, while it is not in the folder. */
+/** A WAD of the free game data the drop-in offers (`etc/games.d/games.json`), which `games-fetch` fetches, while it is not in the folder. */
 export type OfferedWad = {
-  /** The file it is fetched as, and what `doom-fetch` takes. */
+  /** The file it is fetched as, and what `games-fetch doom` takes. */
   id: string;
   title: string;
   state: 'offered';
