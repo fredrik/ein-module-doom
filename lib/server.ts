@@ -29,8 +29,8 @@ function warpOf(map: string): [number, number] | undefined {
 
 /**
  * The server's command line for the game `info` asks for (`engine/ein_server.c`): its mode, map,
- * skill and how many may play, and the account that started it, one word, which the games' own
- * search for games lists it as. A deathmatch is played without the map's monsters, as players play
+ * skill and how many may play, the minutes a deathmatch's level lasts when it has a time limit, and
+ * the account that started it, one word, which the games' own search for games lists it as. A deathmatch is played without the map's monsters, as players play
  * one: they would stand at the players' starts and kill whoever comes in.
  */
 function serverArgs(info: ServerInfo): string[] {
@@ -55,6 +55,7 @@ function serverArgs(info: ServerInfo): string[] {
     String(info.maxPlayers),
     '-servername',
     info.startedBy,
+    ...(info.limits?.minutes ? ['-timer', String(info.limits.minutes)] : []),
   ];
 }
 

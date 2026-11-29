@@ -316,6 +316,7 @@ async function readWads(cmd: Command, names: string[], wanted?: string): Promise
         ...(iwad ? { iwad } : {}),
         maps,
         hostable: maps.length > 0 && (kind === 'IWAD' || under !== undefined),
+        ...(engine === 'doom' ? {} : { limits: false as const }),
       };
     }),
   );

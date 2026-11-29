@@ -97,6 +97,8 @@ Playing together is in the game's page's header, as the games module gives it to
 that asks. **Start server** starts a server of the WAD that everyone here can play on: choose the
 map, deathmatch (everyone against everyone) or cooperative (together against the monsters), and how
 many may play, from 2 to 4. It is played at Hurt Me Plenty, a deathmatch without the map's monsters.
+A Doom deathmatch may have a time limit, in minutes, after which the level ends and the next begins;
+it has none unless its host sets one. Heretic and Hexen have no time limit.
 While it runs, **Join** at the foot of the game's frame enters it and says whose server it is and
 who plays; **Play** still starts the game alone. The one who started it, or an administrator, has
 **Stop server**, which drops everyone in it. A server nobody has played on for five minutes stops by
@@ -144,11 +146,11 @@ IWAD to play it on, so share an IWAD: Doom II, say, not a PWAD over it.
 The games module's commands host, list, join and stop the games, of this module as of any other;
 a game is the module's name and the WAD's:
 
-| Command                                            | What it does                                                                        |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `games-host doom <WAD> [map] [--max N] [--mode M]` | Hosts a game (`--mode deathmatch` or `coop`) and prints its id once its server runs |
-| `games-servers [--module doom]`                    | Lists the hosted games, with who plays in each                                      |
-| `games-join <id>`, `games-stop <id>`               | The way into a game, and stopping it                                                |
+| Command                                                          | What it does                                                                                                                                       |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `games-host doom <WAD> [map] [--max N] [--mode M] [--minutes T]` | Hosts a game (`--mode deathmatch` or `coop`) and prints its id once its server runs; a Doom deathmatch's level ends after `T` minutes, 0 for never |
+| `games-servers [--module doom]`                                  | Lists the hosted games, with who plays in each                                                                                                     |
+| `games-join <id>`, `games-stop <id>`                             | The way into a game, and stopping it                                                                                                               |
 
 ## Saved games and settings
 

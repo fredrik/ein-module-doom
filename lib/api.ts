@@ -31,6 +31,8 @@ export type Wad = {
   maps: string[];
   /** Whether it can be hosted for others to join: it has maps, and a PWAD has its IWAD here. */
   hostable: boolean;
+  /** False for a game whose deathmatch has no time limit, Heretic's and Hexen's; Doom's has. */
+  limits?: false;
 };
 
 /** A WAD of the free game data the drop-in offers (`etc/games.d/games.json`), which `games-fetch` fetches, while it is not in the folder. */

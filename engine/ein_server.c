@@ -82,6 +82,14 @@ void ein_start(int argc, char **argv)
         ein_hosted_max_players = atoi(myargv[i + 1]);
     }
 
+    // The minutes a deathmatch's level lasts, as Doom's own -timer says
+    // it; none when not given.
+    i = M_CheckParmWithArgs("-timer", 1);
+    if (i > 0)
+    {
+        ein_hosted_timelimit = atoi(myargv[i + 1]);
+    }
+
     NET_SV_Init();
     NET_SV_AddModule(&net_sdl_module);
 }

@@ -50,6 +50,7 @@
     "maxPlayers": 4,
     "defaultPlayers": 4,
     "defaultMaps": ["MAP01", "E1M1"],
+    "limits": { "minutes": true, "modes": ["deathmatch"] },
     "transport": "server"
   }
 }
