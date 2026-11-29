@@ -1,10 +1,12 @@
 # doom
 
-A module for [EiN](https://einhq.eu) that plays Doom, Heretic and Hexen in the browser, with sound
-and music, mouse look and the keys you choose, alone or together, with someone a game is shared with by a link too: the 1993 one, shotgun and all, a
-click away from the family's recipes. Its games are on EiN's **Games** page, which the games module gives: this module
-brings the engines and the WADs, and the games module the page each is played on, the saves, the
-sound and the dropped files.
+A module for [EiN](https://einhq.eu) that plays Doom, Heretic and Hexen in the browser.
+
+The games have sound and music, mouse look, keys you can rebind, and controls for a touch screen.
+They are played alone or together, on servers EiN hosts, and a link shares a game with someone who
+has no account. They are on EiN's **Games** page, which the games module gives: this module brings
+the engines and the WADs, and the games module the page each is played on, the saves, the sound,
+and the upload of a WAD you drop on the page.
 
 The engines are [Crispy Doom](https://github.com/fabiangreffrath/crispy-doom)'s Doom, Heretic and
 Hexen, each built to WebAssembly with Emscripten, single-threaded, with a platform layer of their
