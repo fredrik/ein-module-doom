@@ -25,7 +25,7 @@ It is not one of EiN's own modules and has nothing to do with a family's archive
 │ the canvas, the keyboard and   │ ───────────▶ │ doom.wasm, heretic.wasm or       │
 │ the mouse, Web Audio, and the  │              │ hexen.wasm: Crispy Doom, its     │
 │ player's saves and settings in │ ◀─────────── │ effects mixed over OPL3 music    │
-│ ~/.doom                        │  the frame,  └──────────────────────────────────┘
+│ ~/.games/doom                  │  the frame,  └──────────────────────────────────┘
 └────────────────────────────────┘  the sound,           │ a piece of a WAD,
                                     files it wrote       ▼ as the game asks for it
                                                   /groups/users/doom/*.wad
@@ -150,7 +150,7 @@ a game is the module's name and the WAD's:
 
 ## Saved games and settings
 
-**Save Game** and **Load Game** keep your games in your home, in `.doom/<WAD>/`, one folder for
+**Save Game** and **Load Game** keep your games in your home, in `~/.games/doom/<WAD>/`, one folder for
 each WAD you play, so a save is loaded only into the game it was made in and nobody else sees it.
 Crispy has pages of six slots each. A Doom slot is a file, `doomsav<slot>.dsg`, and a Heretic slot
 `hticsav<slot>.hsg`; a Hexen slot is a folder, `slot<slot>/`, of the files Hexen keeps for it, one
