@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * Browser smoke test for the doom module: signs in to a running EiN in headless Chrome, opens a
- * game's page (`/games/doom/<wad>`, the Games page's page for it), plays a little and saves
+ * game's page (`/games/doom/<game>`, the Games page's page for it), plays a little and saves
  * screenshots, then prints what the page logged to its console.
  *
  * It talks to Chrome over the DevTools protocol with Node's own WebSocket, so it needs nothing
  * installed beyond Node 22+ and Chrome.
  *
- *   EIN_PASSWORD=... node test/smoke.mjs [--url http://localhost:8080] [--user admin] [--game freedoom1.wad] [--out shots]
+ *   EIN_PASSWORD=... node test/smoke.mjs [--url http://localhost:8080] [--user admin] [--game freedoom1] [--out shots]
  *
  * Environment: EIN_PASSWORD (required), CHROME (path to the Chrome binary, defaults to macOS's).
  * Exits non-zero if the page threw, if the game never drew a frame that is not black, if a key
@@ -25,7 +25,7 @@ const { values: options } = parseArgs({
   options: {
     url: { type: 'string', default: 'http://localhost:8080' },
     user: { type: 'string', default: 'admin' },
-    game: { type: 'string', default: 'freedoom1.wad' },
+    game: { type: 'string', default: 'freedoom1' },
     out: { type: 'string', default: 'shots' },
   },
 });

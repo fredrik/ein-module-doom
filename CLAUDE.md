@@ -16,17 +16,17 @@ On the host, from this repository:
 
 ```sh
 scripts/build-engine.sh        # rebuild the three games and the server in assets/, and doom-build.txt (docker buildx or podman only)
-EIN_PASSWORD=... node test/smoke.mjs --game freedoom1.wad --out /some/directory   # browser smoke test
+EIN_PASSWORD=... node test/smoke.mjs --game freedoom1 --out /some/directory   # browser smoke test
 ```
 
-The smoke test is the only test. It needs a running EiN with this module, the games module and the WAD, plus Google Chrome and Node 22+. `--url` and `--user` default to `http://localhost:8080` and `admin`; `CHROME` overrides the macOS Chrome path. It fails if the page threw, the game never drew a non-black frame, a game key navigated the page, fullscreen did not take, or Alt+H outside the game did not reach the shell.
+The smoke test is the only test. It needs a running EiN with this module, the games module and the game, plus Google Chrome and Node 22+. `--url` and `--user` default to `http://localhost:8080` and `admin`; `CHROME` overrides the macOS Chrome path. It fails if the page threw, the game never drew a non-black frame, a game key navigated the page, fullscreen did not take, or Alt+H outside the game did not reach the shell.
 
 In EiN's terminal, with the checkout mounted read-only at `/modules-dev/doom` and `DEV_MODULES_PATH=/modules-dev`:
 
 ```sh
 ui-build doom      # after a change under ui/, then reload the browser
 mod setup doom     # after a change to mod.json
-doom-wads          # list the WADs, as the Games page reads them
+doom-wads          # list the games, as the Games page reads them
 service start doom-server   # as an administrator: run the games people host
 ```
 
@@ -46,7 +46,7 @@ Core's formatter settings apply: 175-column lines, two-space indent, single quot
 
 Four parts, each with a different runtime:
 
-1. **Commands (`bin/`, `lib/`)** run inside EiN's server, not on the host. `bin/doom-wads` and `bin/doom-server` are `#!ts` (EiN's TypeScript command runtime: a default-exported function with a `.spec`); `bin/doom-fetch` is `#!bash` (EiN's own bash executor, with its `arg` builtin and commands such as `attrs`). None of them can be run with the host's shell or Deno directly. `lib/wads.ts` reads WAD headers and directories through EiN's VFS with range reads, says which of the three games a WAD is played on (by its name, else by its lumps), and picks the IWAD for a PWAD (Hexen where the maps have `BEHAVIOR`, else by map naming, `MAP01` vs `E1M1`). `lib/titlepic.ts` renders Doom's `TITLEPIC` or Heretic's and Hexen's `TITLE` to a PNG cover. The free game data is not in the code: it is the `offers` in `etc/games.d/games.json`, which the games module reads (`@games/offers`) and fetches with its own `games-fetch`. Heretic's shareware is the one exception, since its installer needs unpacking twice, which is all `bin/doom-fetch` does.
+1. **Commands (`bin/`, `lib/`)** run inside EiN's server, not on the host. `bin/doom-wads` and `bin/doom-server` are `#!ts` (EiN's TypeScript command runtime: a default-exported function with a `.spec`); `bin/doom-fetch` is `#!bash` (EiN's own bash executor, with its `arg` builtin and commands such as `attrs`). None of them can be run with the host's shell or Deno directly. `lib/wads.ts` reads WAD headers and directories through EiN's VFS with range reads, says which of the three games a WAD is played on (by its name, else by its lumps), and picks the IWAD for a PWAD (Hexen where the maps have `BEHAVIOR`, else by map naming, `MAP01` vs `E1M1`). `lib/titlepic.ts` renders Doom's `TITLEPIC` or Heretic's and Hexen's `TITLE` to a PNG cover. The free game data is not in the code: it is the `offers` in `etc/games.d/games.json`, which the games module reads (`@games/offers`) and fetches with its own `games-fetch`. Heretic's shareware is the one exception, since its installer needs unpacking twice, which is all `bin/doom-fetch` does, into a game it makes with `games-new`, its work folder in the module's data folder, `/var/lib/games/doom`.
 
 2. **Page side (`ui/`)**. The games module owns the page, canvas, keyboard, Web Audio, the touch controls' drawing, and the storage of saves and settings; this module supplies a `GameAdapter` (`ui/adapter.ts`) and the two route components are one-line wrappers around `@games/page` and `@games/card`. `ui/doom/engine.ts` builds the game's command line and the file list, and starts the worker through `@games/worker`. The keys are the module's own: `keys.ts` maps browser key codes to SDL scancodes and to the numbers Crispy's settings files keep, `binds.ts` reads and writes the player's bindings in those files and holds the settings the module starts a new player with (`moduleDefaults`), `pad.tsx` draws them for the header and the Keys dialog, and `touch.ts` lays out the touch controls, each pressing the player's key for what it does.
 
@@ -64,8 +64,8 @@ The `engine/ein_*.c` files are the platform layer, in place of Crispy's SDL file
 - **A new C file.** The `COPY` line in `engine/Containerfile`, the list it belongs to in `engine/build.sh` (the files every game shares, each game's own, or the server's), and the layout table of `README.md`.
 - **The three games.** Each is named in `Engine` in `lib/api.ts`, `SETTINGS` in `ui/doom/start.ts`, `CONTROLS` and `moduleDefaults` in `ui/doom/binds.ts`, `SPACE` in `ui/doom/pad.tsx` and the `for game in` loop of `engine/build.sh`.
 - **Kept files.** `ui/doom/start.ts` (`KEPT`, `SETTINGS`, `SAVES`, `enginePath`) mirrors where Crispy Doom reads and writes: saves in `/saves` (the `-savedir` that `engine.ts` passes) and each game's two settings files in `/`. `keepWritten` in `engine-worker.ts` has patterns of its own for the saves, which must match `KEPT`. `start.ts` is imported by the worker, so it must stay free of the DOM and of `@ein/ui` imports.
-- **The WAD directory `/groups/users/doom`.** It is named in `lib/wads.ts`, `bin/doom-fetch` and `etc/games.d/games.json`.
-- **The free game data.** Each offer's URL, SHA-256, download size and the files kept of it are in `offers` in `etc/games.d/games.json`; Freedoom's release is there twice, once for each phase. Heretic's shareware has its URL and SHA-256 in `bin/doom-fetch` and only its size in `games.json`. `etc/games.d/help.md` and the Install section of `README.md` name what is offered.
+- **The games.** Each WAD is a `game` node of the module's in `/archive/games` (`@games/nodes`), named after its file without `.wad`; `findWads` in `lib/wads.ts` lists them and finds the WAD in each, and a PWAD's entry names its IWAD's game (`needs`) and that WAD's node and file (`iwad`), which `ui/doom/engine.ts` reads it from. The offers' ids in `etc/games.d/games.json` are the games' names, and `bin/doom-fetch` makes `heretic1` with `games-new`. `setup.sh` makes the WADs of an installation's old folder, `/groups/users/doom`, games once.
+- **The free game data.** Each offer's URL, SHA-256, download size and the files kept of it are in `offers` in `etc/games.d/games.json`; Freedoom's release is there twice, once for each phase, each keeping its own WAD. Heretic's shareware has its URL and SHA-256 in `bin/doom-fetch` and only its size in `games.json`. `etc/games.d/help.md` and the Install section of `README.md` name what is offered.
 - **Playing together.** The modes are in `multiplayer` in `etc/games.d/games.json` and in `MODES` in `lib/server.ts`; the most players is in `games.json` and in the README's "Play together". The time limit is `multiplayer.limits` in `games.json`, `limits: false` for Heretic and Hexen in `lib/wads.ts`, `-timer` in `lib/server.ts` and `engine/ein_server.c`, and `ein_hosted_timelimit` in `engine/multiplayer.patch`.
 - **The games module's version.** It is in `dependencies` in `mod.json` and in the Install section of `README.md`.
 - **`mod.json` imports.** `deno.jsonc` is generated from them by core's `deno task sync:modules`; do not edit it by hand.

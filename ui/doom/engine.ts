@@ -26,10 +26,10 @@ function startingSettings(data: Uint8Array | undefined, defaults: [string, numbe
 }
 
 /**
- * Start `game`'s WAD, and the IWAD under it when it is a PWAD, on its engine, Crispy Doom's Doom,
- * Heretic or Hexen, in the module's engine worker (`engine-worker.ts`, `mod.json` `ui.workers`).
- * The game's file system has the WADs under their own names, which is what the games tell
- * themselves apart by, read from EiN as they ask for them; and the player's `kept` files where the
+ * Start `game`'s WAD, and the IWAD under it when it is a PWAD, read from the IWAD's own game, on its
+ * engine, Crispy Doom's Doom, Heretic or Hexen, in the module's engine worker (`engine-worker.ts`,
+ * `mod.json` `ui.workers`). The game's file system has the WADs under their files' own names, which
+ * is what the games tell themselves apart by, read from EiN as they ask for them; and the player's `kept` files where the
  * game reads them, its saves in `SAVES` listed by Load Game, its settings read as it starts.
  * `sound` plays what the engine mixes; without it the game is silent. `onKeep` hears each game
  * saved, and the settings as the game writes them, on Quit and as its menu closes.
@@ -50,12 +50,12 @@ export async function startDoom(
 ): Promise<RunningGame> {
   if (game.kind === 'PWAD' && !game.iwad) {
     throw new Error(
-      `${game.id} adds to a game, and there is no IWAD here for it: drop the game's IWAD on the Games page`,
+      `${game.title} adds to a game, and there is no IWAD here for it: drop the game's IWAD on the Games page`,
     );
   }
   const engine = game.engine;
-  const folder = game.path.slice(0, game.path.lastIndexOf('/'));
-  const wads = game.iwad ? ['-iwad', `/${game.iwad}`, '-file', `/${game.id}`] : ['-iwad', `/${game.id}`];
+  const { iwad } = game;
+  const wads = iwad ? ['-iwad', `/${iwad.file}`, '-file', `/${game.file}`] : ['-iwad', `/${game.file}`];
   const { main, crispy } = SETTINGS[engine];
   const defaults = Object.entries(moduleDefaults(engine));
   const settings = [main, crispy].flatMap((name) => {
@@ -80,8 +80,8 @@ export async function startDoom(
       ...(online ? { join: online.address } : {}),
     },
     lazy: [
-      { path: `/${game.id}`, url: fileUrl(game.path), size: game.size },
-      ...(game.iwad ? [{ path: `/${game.iwad}`, url: fileUrl(`${folder}/${game.iwad}`) }] : []),
+      { path: `/${game.file}`, url: fileUrl(`${game.path}/${game.file}`), size: game.size },
+      ...(iwad ? [{ path: `/${iwad.file}`, url: fileUrl(`${iwad.path}/${iwad.file}`) }] : []),
     ],
     files: [
       ...settings,

@@ -30,7 +30,7 @@ It is not one of EiN's own modules and has nothing to do with a family's archive
 │ ~/.games/doom                  │  the frame,  └──────────────────────────────────┘
 └────────────────────────────────┘  the sound,           │ a piece of a WAD,
                                     files it wrote       ▼ as the game asks for it
-                                                  /groups/users/doom/*.wad
+                                          /archive/games/<game>/<file>.wad
 ```
 
 The page and the worker talk by `postMessage` only, with no shared memory. Each animation frame the
@@ -41,7 +41,7 @@ thread.
 ## Install
 
 It needs an EiN whose core has module API 0.15.77 or later, which gives a module its Web Workers,
-and EiN's games module (`games`, 0.3.0-dev.1 or later, which keeps a game's cover as a file beneath it). As
+and EiN's games module (`games`, 0.3.0-dev.7 or later, where every game is a node of its own in `/archive/games`). As
 an administrator, open **Settings → Modules**, choose **Install**, and give
 `https://github.com/fredrik/ein-module-doom` under **From a repository**.
 
@@ -51,15 +51,17 @@ no game data. Until it is there, the Games page offers free game data under **Fr
 **Heretic (shareware)**, its first episode, and **Hexen (demo)**, its first four levels, which
 Raven Software let anyone play and pass on. **Download**, for an administrator (EiN lets only the
 administrator fetch from the internet), downloads Freedoom's release or the game's from the
-[idgames archive](https://www.doomworld.com/idgames/), checks it against its SHA-256 and puts its
-WADs in the folder; Freedoom's are both, whichever of the two it was chosen on. Nothing is
-downloaded when the module is installed.
+[idgames archive](https://www.doomworld.com/idgames/), checks it against its SHA-256 and puts the
+WAD in a game of its own: Freedoom's release holds both phases, and each **Download** keeps the one
+it was chosen on. Nothing is downloaded when the module is installed.
 
 ## Play
 
-Each WAD's card on the Games page has its title screen, read out of the WAD, and under its title
-its file's name and size, and for a PWAD the IWAD it is played with; the known games come first, in
-the order they came out. Choose one to open its page, `/games/doom/<WAD>`, and **Play** to play it.
+Each WAD is a game of its own, a node in `/archive/games` named after its file without `.wad`
+(`doom2.wad` is `doom2`), which holds the WAD and its cover. Its card on the Games page has its
+title screen, read out of the WAD (a PWAD without one shows its IWAD's), and under its title its
+file's name and size, and for a PWAD the IWAD it is played with; the known games come first, in the
+order they came out. Choose one to open its page, `/games/doom/<game>`, and **Play** to play it.
 
 Click the game, so it has the keyboard and the mouse. They play as the quake module plays Quake,
 where the game has the same: the mouse looks around, up and down too, its left button fires and its
@@ -129,32 +131,32 @@ address of its own, 10.66.1.1 and on, which the game's search for games, a broad
 play under your account's name, which the game keeps as its `player_name`.
 
 An administrator starts the service with `service start doom-server`; it runs until it is stopped.
-A WAD's hosted games are in it, in its `.servers`, as a folder game's are in its folder (a file
-holds children in EiN), a folder each with its `server.json` and its `socket`, so whatever shares
-the WAD shares them; the service empties them when it starts, since no game outlives it.
+A game's hosted games are in it, in its `.servers`, which the games module leads to their folder in
+`/var/lib/games/servers`, a folder each with its `server.json` and its `socket`, so whatever shares
+the game shares them; the service empties them when it starts, since no game outlives it.
 
 ### Someone without an account
 
-**⋮** > **Share** on a game's page makes a link to the WAD that you send to someone without an
+**⋮** > **Share** on a game's page makes a link to the game that you send to someone without an
 account here: they open it in their browser and play the game, alone or on a server of it that runs
 here. Nothing of theirs is kept. It is the games module's share link (its documentation has the
-rest); `doom-wads <WAD>` lists that WAD alone, which is all they read. A PWAD's link gives them no
-IWAD to play it on, so share an IWAD: Doom II, say, not a PWAD over it.
+rest); `doom-wads <path>` lists that game alone, which is all they read. A PWAD's link gives them no
+IWAD to play it on, since its IWAD is another game, so share an IWAD: Doom II, say, not a PWAD over it.
 
 ### In the terminal
 
 The games module's commands host, list, join and stop the games, of this module as of any other;
-a game is the module's name and the WAD's:
+a game is the module's name and the game's:
 
-| Command                                                          | What it does                                                                                                                                       |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `games-host doom <WAD> [map] [--max N] [--mode M] [--minutes T]` | Hosts a game (`--mode deathmatch` or `coop`) and prints its id once its server runs; a Doom deathmatch's level ends after `T` minutes, 0 for never |
-| `games-servers [--module doom]`                                  | Lists the hosted games, with who plays in each                                                                                                     |
-| `games-join <id>`, `games-stop <id>`                             | The way into a game, and stopping it                                                                                                               |
+| Command                                                           | What it does                                                                                                                                       |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `games-host doom <game> [map] [--max N] [--mode M] [--minutes T]` | Hosts a game (`--mode deathmatch` or `coop`) and prints its id once its server runs; a Doom deathmatch's level ends after `T` minutes, 0 for never |
+| `games-servers [--module doom]`                                   | Lists the hosted games, with who plays in each                                                                                                     |
+| `games-join <id>`, `games-stop <id>`                              | The way into a game, and stopping it                                                                                                               |
 
 ## Saved games and settings
 
-**Save Game** and **Load Game** keep your games in your home, in `~/.games/doom/<WAD>/`, one folder for
+**Save Game** and **Load Game** keep your games in your home, in `~/.games/doom/<game>/`, one folder for
 each WAD you play, so a save is loaded only into the game it was made in and nobody else sees it.
 Crispy has pages of six slots each. A Doom slot is a file, `doomsav<slot>.dsg`, and a Heretic slot
 `hticsav<slot>.hsg`; a Hexen slot is a folder, `slot<slot>/`, of the files Hexen keeps for it, one
@@ -175,35 +177,42 @@ Without an account, saves and settings last only as long as the page.
 ## On a dashboard
 
 With EiN's Dashboards module, add the **Doom** card to a dashboard and choose its game, one of the
-WADs there are; without a choice it is the first of them. The card plays the game as Doom does when
+games there are; without a choice it is the first of them. The card plays the game as Doom does when
 nobody plays: its title screen, and a few seconds later the demos recorded in the WAD, one after the
 other. It makes no sound and takes no keys.
 
 ## Add your own WADs
 
 Drag one or more `.wad` files from your computer and drop them anywhere on the Games page. The
-Games page knows a WAD by its first bytes, `IWAD` or `PWAD`; it is uploaded and appears as a card.
+Games page knows a WAD by its first bytes, `IWAD` or `PWAD`; it is uploaded into a new game named
+after its file without `.wad`, the next free name when that one is taken, and appears as a card.
 
 - An IWAD is a whole game: `doom.wad`, `doom2.wad`, `plutonia.wad`, `tnt.wad`, the shareware
   `doom1.wad`; `heretic.wad` or the shareware `heretic1.wad`; `hexen.wad`, the full game or its
   demo. Its card calls a known one by its game's name; an IWAD by another name is played as the game
   its lumps say.
-- A PWAD adds levels or changes to a game. Playing one plays it over an IWAD it fits: one whose maps
+- A PWAD adds levels or changes to a game. Playing one plays it over an IWAD it fits, another game,
+  which its node names as the game it needs: one whose maps
   have scripts over Hexen (`hexdd.wad`, Deathkings of the Dark Citadel, is one), one with `MAP01`
   levels over Doom II (or Final Doom, or Freedoom: Phase 2), one with `E1M1` episodes over Doom (or
   Freedoom: Phase 1), or over Heretic where there is no Doom with episodes. The games will not add a
   PWAD to a shareware or demo IWAD.
 
-The WADs are kept in `/groups/users/doom`, the household's shared folder, so everyone with an
-account plays the same ones and may add to them, and they stay when the module is updated or
-installed again. **Delete game**, in the ⋮ menu of a WAD's page, deletes it for everyone; the free
-game data is offered again once one of its WADs is gone. In EiN's terminal, `games-fetch doom` with
-`freedoom1.wad`, `freedoom2.wad`, `heretic1.wad` or `hexen.wad` fetches it, as **Download** does.
+The games are kept in `/archive/games`, so everyone with an account plays the same ones and may add
+to them, and they stay when the module is updated or installed again. **Delete game**, in the ⋮
+menu of a game's page, deletes it for everyone; the free game data is offered again once its game
+is gone. In EiN's terminal, `games-fetch doom` with `freedoom1`, `freedoom2`, `heretic1` or `hexen`
+fetches it, as **Download** does.
 
-Strife runs on Crispy Doom too, but this module does not build it: its WADs are left off the Games
-page.
+Strife runs on Crispy Doom too, but this module does not build it: a game holding Strife's WADs is
+left off the Games page.
 
-In EiN's terminal, `doom-wads` lists the WADs with their titles and the game each is played on, and
+An installation that kept the WADs in one folder, `/groups/users/doom`, has them made games of their
+own the first time the module is set up (`setup.sh`, with the games module's `games-adopt`): each is
+named after its file without `.wad`, keeps its cover, and players' saves and favourites follow it.
+Strife's WADs stay in the folder, which goes once nothing else is in it.
+
+In EiN's terminal, `doom-wads` lists the games with their titles and the game each is played on, and
 the free game data not fetched yet; `games-list` lists them with every other game module's games.
 
 ## Sound
@@ -225,10 +234,11 @@ each player's, and loading one needs every player to have it.
 
 | Path                                       | What it is for                                                                                                                                                                                                                         |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mod.json`                                 | The manifest: the games module it needs, the engine's worker, and the routes of a WAD's page and the dashboard card.                                                                                                                   |
-| `etc/games.d/games.json`                   | What the games module knows of the module: its title, icon and route, its list and fetch commands, its WAD folder, the free game data it offers, the WADs it takes when dropped, and how its games are played together.                |
+| `mod.json`                                 | The manifest: the games module it needs, the engine's worker, and the routes of a game's page and the dashboard card.                                                                                                                  |
+| `etc/games.d/games.json`                   | What the games module knows of the module: its title, icon and route, its list and fetch commands, the free game data it offers, a game each, the WADs it takes when dropped, each a new game, and how its games are played together.  |
 | `etc/games.d/help.md`                      | What the Games page's help says of the WADs to drop.                                                                                                                                                                                   |
-| `ui/pages/game.tsx`                        | A WAD's page, `/games/doom/<WAD>`: the games module's page for a game, with the module's adapter.                                                                                                                                      |
+| `setup.sh`                                 | Run at each setup of the module: once, makes each WAD of an installation's old WAD folder, `/groups/users/doom`, a game of its own with `games-adopt`.                                                                                 |
+| `ui/pages/game.tsx`                        | A game's page, `/games/doom/<game>`: the games module's page for a game, with the module's adapter.                                                                                                                                    |
 | `ui/cards/demo.tsx`                        | The dashboard card, offered in `etc/dashboard.d/cards.json`: the games module's demo card, a game running its demos.                                                                                                                   |
 | `ui/adapter.ts`                            | The adapter the games module plays the WADs with: lists them, starts one, says how it is played, draws its keys, and names the saves and settings kept.                                                                                |
 | `ui/doom/engine.ts`                        | Starts a WAD on its engine in the worker: the build, the command line, the WADs to read from EiN, the player's saves and settings, the keys and the mouse.                                                                             |
@@ -238,10 +248,10 @@ each player's, and loading one needs every player to have it.
 | `ui/doom/binds.ts`                         | The player's keys and mouse buttons out of the settings files, and a key changed in the Keys dialog, written back and handed to the game.                                                                                              |
 | `ui/doom/pad.tsx`                          | The drawing of the keyboard and the mouse with the player's keys, in the page's header and the Keys dialog, where a click and a key change one.                                                                                        |
 | `ui/doom/touch.ts`                         | The controls on a touch screen beside the game, pressing the player's keys, and how far a finger dragged over the game turns it.                                                                                                       |
-| `bin/doom-wads`                            | Lists the WADs with their titles, title screens and games, and the free game data not fetched yet, for the Games page, a WAD's page and the card's choice of game.                                                                     |
-| `lib/wads.ts`, `lib/api.ts`                | Where the WADs are, the games known by name, the game a WAD is played on and the IWAD a PWAD is, the drop-in's free game data not fetched yet, and the shape `doom-wads` answers in.                                                   |
+| `bin/doom-wads`                            | Lists the games, a WAD each, with their titles, title screens and IWADs, and the free game data not fetched yet, for the Games page, a game's page and the card's choice of game.                                                      |
+| `lib/wads.ts`, `lib/api.ts`                | The module's games and the WAD in each, the games known by name, the game a WAD is played on and the IWAD a PWAD needs, the drop-in's free game data not fetched yet, and the shape `doom-wads` answers in.                            |
 | `lib/titlepic.ts`                          | Draws a WAD's title screen out of Doom's `TITLEPIC` or Heretic's and Hexen's `TITLE` and its palette, as a PNG.                                                                                                                        |
-| `bin/doom-fetch`                           | Fetches Heretic's shareware into the WAD folder for `games-fetch`, its installer split in two; the drop-in's `offers` say the rest, which `games-fetch` fetches itself.                                                                |
+| `bin/doom-fetch`                           | Fetches Heretic's shareware into a new game, `heretic1`, for `games-fetch`, its installer split in two; the drop-in's `offers` say the rest, which `games-fetch` fetches itself.                                                       |
 | `bin/doom-server`, `services/doom-server/` | The service that runs the hosted games with the games module's `GameServers`: `lib/server.ts` runs each server in a worker of its own with the games module's `startWasmServer`.                                                       |
 | `engine/ein_main.c`                        | The engine's start and tick for the worker, in place of Crispy's `i_main.c`.                                                                                                                                                           |
 | `engine/ein_video.c`                       | The frame and the input for the worker, in place of Crispy's `i_video.c`: the 8-bit frame as R, G, B, A bytes, the keys and the mouse as SDL's events.                                                                                 |
@@ -292,10 +302,10 @@ sits in a checkout of EiN core as `modules/doom`, with the games module beside i
 `modules/games`. Core's `deno task sync:modules` writes `deno.jsonc` again after a change to
 `mod.json`.
 
-The smoke test wants a running EiN with the games module, this one and a WAD (`--game`,
-`freedoom1.wad` when not given), Google Chrome, and Node 22 or later:
+The smoke test wants a running EiN with the games module, this one and a game (`--game`,
+`freedoom1` when not given), Google Chrome, and Node 22 or later:
 
-    EIN_PASSWORD=... node test/smoke.mjs --game freedoom1.wad --out /some/directory
+    EIN_PASSWORD=... node test/smoke.mjs --game freedoom1 --out /some/directory
 
 `--url` and `--user` say which EiN and who (`http://localhost:8080` and `admin` when not given), and
 `CHROME` where Chrome is when it is not where macOS has it.

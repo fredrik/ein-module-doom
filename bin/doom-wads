@@ -1,9 +1,9 @@
 #!ts
-/** doom-wads — the WADs in Doom's WAD folder, Doom's, Heretic's and Hexen's, and the free ones offered, as the Games page and a game's page list them. */
+/** doom-wads — the module's games, a WAD of Doom's, Heretic's or Hexen's each, and the free ones offered, as the Games page and a game's page list them. */
 import type { CmdReturn, Command } from '@ein/client';
 import type { GameEntry } from '@games/api';
 import type { Game } from '@doom/api';
-import { findWads, WADS } from '@doom/wads';
+import { findWads } from '@doom/wads';
 
 const doomWads = async (cmd: Command): CmdReturn => {
   const [only] = cmd.args.filter((arg) => !arg.startsWith('-'));
@@ -12,7 +12,7 @@ const doomWads = async (cmd: Command): CmdReturn => {
   else {
     for (const wad of wads) {
       if (wad.state === 'offered') await cmd.writeLn(`${wad.id}  ${wad.title}  offered, games-fetch doom ${wad.id}`);
-      else await cmd.writeLn(`${wad.id}  ${wad.title}  ${wad.engine}  ${wad.iwad ? `on ${wad.iwad}` : wad.kind}`);
+      else await cmd.writeLn(`${wad.id}  ${wad.title}  ${wad.engine}  ${wad.needs ? `on ${wad.needs}` : wad.kind}`);
     }
   }
   return 0;
@@ -22,12 +22,12 @@ doomWads.spec = {
   name: 'doom-wads',
   effect: 'read' as const,
   description:
-    `List the WADs in ${WADS}, Doom's, Heretic's and Hexen's, known games first, by title, in the order they came out; then the free ones the drop-in offers that are not there yet, which games-fetch fetches`,
-  args: [{ name: 'wad', type: 'path' as const, optional: true, description: `only this WAD of ${WADS}, as someone who opened a share link to it reads it` }],
+    "List the module's games in /archive/games, a WAD of Doom's, Heretic's or Hexen's each, known games first, by title, in the order they came out; then the free ones the drop-in offers that are not there yet, which games-fetch fetches",
+  args: [{ name: 'game', type: 'path' as const, optional: true, description: 'only this game, as someone who opened a share link to it reads it' }],
   flags: [],
-  examples: ['doom-wads', `doom-wads ${WADS}/doom2.wad`],
+  examples: ['doom-wads', 'doom-wads /archive/games/doom2'],
   returns:
-    "One entry per WAD. One in the folder: its id (the file's name), title, state installed, path, detail, size in bytes, cover (its picture's path: its title screen, written as a PNG to coverPhoto beneath the WAD the first time it is listed, or a frame taken on its page since), coverPath (where its picture is kept), kind (IWAD or PWAD), engine (doom, heretic or hexen: the game it is played on), iwad (the IWAD a PWAD is played with), maps (its maps by their lumps' names, a PWAD's own or its IWAD's) hostable (whether it can be hosted for others to join) and limits (false for a game whose deathmatch has no time limit: Heretic's and Hexen's). A WAD of Strife is left out. One offered: its id, title, state offered, about and download (bytes).",
+    "One entry per game. One here: its id (its node's name), title, state installed, path (its node), file (its WAD's file's name in it), detail, description, genre, year, developer and publisher (for a game it knows), players, platform, size in bytes, cover (its picture's path: its title screen, written as a PNG to coverPhoto in its node the first time it is listed, or a frame taken on its page since), coverPath (where its picture is kept), kind (IWAD or PWAD), engine (doom, heretic or hexen: the game it is played on), needs (the game a PWAD is played with, its IWAD) and iwad (that game's path and its WAD's file), maps (its maps by their lumps' names, a PWAD's own or its IWAD's) hostable (whether it can be hosted for others to join) and limits (false for a game whose deathmatch has no time limit: Heretic's and Hexen's). A game of Strife's is left out. One offered: its id, title, state offered, genre, about and download (bytes).",
 };
 
 export default doomWads;

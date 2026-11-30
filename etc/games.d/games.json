@@ -4,30 +4,29 @@
   "route": "/games/doom",
   "list": "doom-wads",
   "fetch": "doom-fetch",
-  "folder": "/groups/users/doom",
   "offers": [
     {
-      "id": "freedoom1.wad",
+      "id": "freedoom1",
       "title": "Freedoom: Phase 1",
       "genre": "Shooter",
-      "about": "Free game data for Doom's engine: Phase 1 plays as Doom, Phase 2 as Doom II. Fetching one fetches both.",
+      "about": "Free game data for Doom's engine, made by its community: Phase 1, which plays as Doom.",
       "download": 24143781,
       "url": "https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip",
       "sha256": "3f9b264f3e3ce503b4fb7f6bdcb1f419d93c7b546f4df3e874dd878db9688f59",
-      "keep": [{ "from": "freedoom-0.13.0/freedoom1.wad", "to": "freedoom1.wad" }, { "from": "freedoom-0.13.0/freedoom2.wad", "to": "freedoom2.wad" }]
+      "keep": [{ "from": "freedoom-0.13.0/freedoom1.wad", "to": "freedoom1.wad" }]
     },
     {
-      "id": "freedoom2.wad",
+      "id": "freedoom2",
       "title": "Freedoom: Phase 2",
       "genre": "Shooter",
-      "about": "Free game data for Doom's engine: Phase 1 plays as Doom, Phase 2 as Doom II. Fetching one fetches both.",
+      "about": "Free game data for Doom's engine, made by its community: Phase 2, which plays as Doom II.",
       "download": 24143781,
       "url": "https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip",
       "sha256": "3f9b264f3e3ce503b4fb7f6bdcb1f419d93c7b546f4df3e874dd878db9688f59",
-      "keep": [{ "from": "freedoom-0.13.0/freedoom2.wad", "to": "freedoom2.wad" }, { "from": "freedoom-0.13.0/freedoom1.wad", "to": "freedoom1.wad" }]
+      "keep": [{ "from": "freedoom-0.13.0/freedoom2.wad", "to": "freedoom2.wad" }]
     },
     {
-      "id": "heretic1.wad",
+      "id": "heretic1",
       "title": "Heretic (shareware)",
       "genre": "Shooter",
       "about": "The first episode of Raven Software's Heretic, its shareware release, which Raven let anyone play and pass on.",
@@ -35,7 +34,7 @@
       "keep": [{ "to": "heretic1.wad" }]
     },
     {
-      "id": "hexen.wad",
+      "id": "hexen",
       "title": "Hexen (demo)",
       "genre": "Shooter",
       "about": "The first four levels of Raven Software's Hexen, its demo, which Raven let anyone play and pass on.",
@@ -46,8 +45,8 @@
     }
   ],
   "drops": [
-    { "place": "module", "label": "an IWAD, a whole game of Doom, Heretic or Hexen", "name": "\\.wad$", "magic": [{ "at": 0, "text": "IWAD" }] },
-    { "place": "module", "label": "a PWAD, levels for one of them", "name": "\\.wad$", "magic": [{ "at": 0, "text": "PWAD" }] }
+    { "place": "new", "label": "an IWAD, a whole game of Doom, Heretic or Hexen", "name": "\\.wad$", "magic": [{ "at": 0, "text": "IWAD" }] },
+    { "place": "new", "label": "a PWAD, levels for one of them", "name": "\\.wad$", "magic": [{ "at": 0, "text": "PWAD" }] }
   ],
   "multiplayer": {
     "modes": [{ "value": "deathmatch", "label": "Deathmatch" }, { "value": "coop", "label": "Cooperative" }],

@@ -1,5 +1,6 @@
-Drop the WAD files. An IWAD is a whole game, a PWAD adds levels to one, and its maps say which
-game: Hexen's have scripts, the rest play on Doom, then Heretic.
+Drop the WAD files. Each is a game of its own, named after its file without `.wad`. An IWAD is a
+whole game, a PWAD adds levels to one, and its maps say which game: Hexen's have scripts, the rest
+play on Doom, then Heretic.
 
 #### Doom
 

@@ -1,29 +1,34 @@
 #!bash
-# doom-fetch — fetches Heretic's shareware episode into Doom's WAD folder, which games-fetch hands
-# it, the one offer of the module's drop-in it cannot fetch itself: Raven Software let anyone play
-# and pass it on, and its installer, from the idgames archive, is a zip holding a self-extracting
-# zip split in two for floppies. The release is checked against its SHA-256, both halves joined and
-# unpacked, and its WAD moved into the folder doom-wads lists, unless one is there already. It runs
-# as whoever runs it, which has to be the administrator: EiN lets only the administrator fetch URLs.
-arg --desc "Fetch Heretic's shareware episode into Doom's WAD folder"
+# doom-fetch — fetches Heretic's shareware episode as a game of its own, which games-fetch hands it,
+# the one offer of the module's drop-in it cannot fetch itself: Raven Software let anyone play and
+# pass it on, and its installer, from the idgames archive, is a zip holding a self-extracting zip
+# split in two for floppies. The release is checked against its SHA-256, both halves joined and
+# unpacked, and its WAD moved into a new game, heretic1 in /archive/games, which games-new makes,
+# unless there is one by that name already. It runs as whoever runs it, which has to be the
+# administrator: EiN lets only the administrator fetch URLs.
+arg --desc "Fetch Heretic's shareware episode as a game of its own, heretic1"
 arg --effect write
-arg '<game>' string "heretic1.wad (Heretic's shareware)"
-arg --example "doom-fetch heretic1.wad"
-arg --returns "nothing; the WAD is in /groups/users/doom."
+arg '<game>' string "heretic1 (Heretic's shareware)"
+arg --example "doom-fetch heretic1"
+arg --returns "nothing; the WAD is in /archive/games/heretic1."
 arg --export
 
-wads=/groups/users/doom
+game=/archive/games/heretic1
 url=https://ftp.fu-berlin.de/pc/msdos/games/idgames/idstuff/heretic/htic_v12.zip
 sha256=5ffbb47e4a5750fef144c312973ee5782266b4a63474b77478103b6c1aaed39d
-if [ "$GAME" != heretic1.wad ]; then
-  echo "doom-fetch: $GAME is not a WAD it fetches: heretic1.wad (games-fetch fetches the others)" >&2
+if [ "$GAME" != heretic1 ]; then
+  echo "doom-fetch: $GAME is not a game it fetches: heretic1 (games-fetch fetches the others)" >&2
   exit 2
 fi
-# Unpacked outside the household's folders, where EiN's media pipelines would read the release's
-# pictures and documents.
-work=/tmp/doom-fetch
+if [ -e "$game" ]; then
+  echo "doom-fetch: there is a game heretic1 already, $game" >&2
+  exit 1
+fi
+# Fetched and unpacked in a hidden folder of the module's data folder, on disk, where EiN's /tmp
+# would hold the release in memory, and outside the household's folders, where EiN's media
+# pipelines would read its pictures and documents.
+work=/var/lib/games/doom/.fetch-heretic1
 
-mkdir -p "$wads"
 [ -e "$work" ] && rm -r "$work"
 mkdir -p "$work"
 if ! curl -fLs -o "$work/fetched.zip" "$url"; then
@@ -47,6 +52,14 @@ if ! unzip -o -d "$work/installer" "$work/installer.zip" > /dev/null; then
   rm -r "$work"
   exit 1
 fi
-[ -e "$wads/heretic1.wad" ] || mv "$work/installer/HERETIC1.WAD" "$wads/heretic1.wad"
+# games-new takes the next free name when heretic1 was made meanwhile: that game is not this one.
+made=$(games-new doom heretic1)
+if [ "$made" != "$game" ]; then
+  echo "doom-fetch: could not make the game heretic1${made:+ (games-new made $made)}" >&2
+  [ -n "$made" ] && rm -r "$made"
+  rm -r "$work"
+  exit 1
+fi
+mv "$work/installer/HERETIC1.WAD" "$game/heretic1.wad"
 rm -r "$work"
-echo "doom-fetch: Heretic's shareware is in $wads"
+echo "doom-fetch: Heretic's shareware is in $game"

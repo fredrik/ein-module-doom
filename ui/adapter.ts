@@ -7,9 +7,10 @@ import { touch } from './doom/touch.ts';
 
 /**
  * Doom, Heretic and Hexen on the games module's page for a game and its dashboard card: a game is a
- * WAD. A game is hosted for others to join on its page (Start server), which the doom-server service
- * runs; Join at the foot of the frame, or Join Game in the game's own menu, enters one, a game under
- * way too. ⋮ Share makes a link to the WAD, whose holder plays it and joins its hosted games.
+ * WAD, in a game node of its own. A game is hosted for others to join on its page (Start server),
+ * which the doom-server service runs; Join at the foot of the frame, or Join Game in the game's own
+ * menu, enters one, a game under way too. ⋮ Share makes a link to the game, whose holder plays it
+ * and joins its hosted games.
  */
 export const adapter: GameAdapter<Game> = {
   module: 'doom',
