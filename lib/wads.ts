@@ -310,6 +310,7 @@ async function readWads(cmd: Command, names: string[], wanted?: string): Promise
         path: `${WADS}/${name}`,
         detail,
         ...(description ? { description } : {}),
+        genre: 'Shooter',
         size,
         ...(cover ? { cover } : {}),
         coverPath: coverPathOf(`${WADS}/${name}`),

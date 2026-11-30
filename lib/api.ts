@@ -17,6 +17,8 @@ export type Wad = {
   detail: string;
   /** What the game is, for an IWAD the module knows, shown under its title on its page. */
   description?: string;
+  /** Its genre on the Games page: `Shooter`, as libretro's database names Doom's. */
+  genre: 'Shooter';
   /** Bytes. */
   size: number;
   /**
@@ -47,6 +49,8 @@ export type OfferedWad = {
   id: string;
   title: string;
   state: 'offered';
+  /** Its genre on the Games page, as its offer in the drop-in says it. */
+  genre?: string;
   /** What it is, and the bytes fetching it downloads. */
   about: string;
   download: number;
