@@ -41,7 +41,7 @@ thread.
 ## Install
 
 It needs an EiN whose core has module API 0.15.77 or later, which gives a module its Web Workers,
-and EiN's games module (`games`, 0.2.0-dev.7 or later, which gives a game its touch controls). As
+and EiN's games module (`games`, 0.3.0-dev.1 or later, which keeps a game's cover as a file beneath it). As
 an administrator, open **Settings → Modules**, choose **Install**, and give
 `https://github.com/fredrik/ein-module-doom` under **From a repository**.
 
