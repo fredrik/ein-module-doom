@@ -15,8 +15,8 @@
 //	What Crispy Doom has that the module's engine has no use for, in
 //	place of the files that need SDL for it: a joystick (the page
 //	hands over keys and the mouse only), the ENDOOM screen shown on
-//	Quit, Heretic's text-mode and Hexen's 640 by 480 startup screens
-//	(both start printing lines, which the page shows) and the network's
+//	Quit, Heretic's and Strife's text-mode and Hexen's 640 by 480 startup
+//	screens (each starts printing lines, which the page shows) and the network's
 //	text-mode waiting screen, which a game EiN hosts has no use for
 //	(ein_net.c starts it).
 //
@@ -57,7 +57,7 @@ void I_Endoom(byte *data)
 {
 }
 
-// Heretic draws its startup screen in text mode once TXT_Init has
+// Heretic and Strife draw their startup screens in text mode once TXT_Init has
 // started it, and prints otherwise: the rest is not called.
 int TXT_Init(void)
 {
@@ -92,6 +92,12 @@ void TXT_Puts(const char *s)
 
 void TXT_GotoXY(int x, int y)
 {
+}
+
+void TXT_GetXY(int *x, int *y)
+{
+    *x = 0;
+    *y = 0;
 }
 
 void TXT_FGColor(txt_color_t color)

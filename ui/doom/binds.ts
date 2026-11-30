@@ -15,7 +15,7 @@ import { SETTINGS } from './start.ts';
 /** A control the keys' drawing shows: its name, and the settings that bind it, the one shown and changed first (Crispy's WASD, beside the arrows). */
 export type Control = { name: string; settings: string[] };
 
-/** The controls each game's drawing shows on its keys: those all three share, then each one's own. */
+/** The controls each game's drawing shows on its keys: those all four share, then each one's own. */
 export const CONTROLS: Record<Engine, Record<string, Control>> = (() => {
   const shared: Record<string, Control> = {
     forward: { name: 'Forward', settings: ['key_alt_up', 'key_up'] },
@@ -38,6 +38,12 @@ export const CONTROLS: Record<Engine, Record<string, Control>> = (() => {
     doom: { ...shared, jump: { name: 'Jump', settings: ['key_jump'] } },
     heretic: raven,
     hexen: { ...raven, jump: { name: 'Jump', settings: ['key_jump'] } },
+    strife: {
+      ...shared,
+      jump: { name: 'Jump', settings: ['key_jump'] },
+      item: { name: 'Use item', settings: ['key_invUse'] },
+      mission: { name: 'Mission', settings: ['key_mission'] },
+    },
   };
 })();
 
@@ -45,7 +51,10 @@ export const CONTROLS: Record<Engine, Record<string, Control>> = (() => {
 export const inCrispy = (name: string): boolean =>
   name.startsWith('crispy_') || ['key_map_toggle', 'mouseb_use', 'mouseb_backward', 'mouseb_prevweapon', 'mouseb_nextweapon'].includes(name);
 
-/** Crispy Doom's own defaults for the settings the drawing shows and the touch controls' turns and look center, the same in all three games (`moduleDefaults` changes some). */
+/**
+ * Crispy Doom's own defaults for the settings the drawing shows and the touch controls' turns and
+ * look center, the same in Doom, Heretic and Hexen (`moduleDefaults` changes some, and Strife's own).
+ */
 const DEFAULTS: Record<string, number> = {
   key_up: 72,
   key_alt_up: 17,
@@ -64,6 +73,8 @@ const DEFAULTS: Record<string, number> = {
   key_jump: 53,
   key_flyup: 73,
   key_useartifact: 28,
+  key_invUse: 28,
+  key_mission: 17,
   mouseb_fire: 0,
   mouseb_strafe: 1,
   mouseb_forward: 2,
@@ -81,11 +92,12 @@ const DEFAULTS: Record<string, number> = {
  * since the mouse is how the page plays; frames drawn as often as the screen shows them, the game's
  * movement drawn between its 35 tics a second, at 16:9; the right button runs forward, as Quake's
  * does, the middle strafes, and the wheel only changes weapons; E uses, and Space goes up, as in
- * Quake: Doom and Hexen jump on it, Heretic, which does not jump, flies up. The games also play
- * with the Crispness the household chose: brightmaps, translucency, smooth lighting, freelook and
- * a dot of a crosshair in all three, and Heretic's automap stats; Doom's jumping, the view's pitch,
- * coloured blood and status bar, smooth automap, flipped corpses, things over and under each other,
- * and every sound played whole.
+ * Quake: Doom, Hexen and Strife jump on it, Heretic, which does not jump, flies up. The games also
+ * play with the Crispness the household chose: brightmaps (but in Strife, which has none),
+ * translucency, smooth lighting, freelook and a dot of a crosshair in all four, and Heretic's
+ * automap stats; Doom's jumping, the view's pitch, coloured blood and status bar, smooth automap,
+ * flipped corpses, things over and under each other, and every sound played whole, and Strife's
+ * smooth automap and whole sounds.
  */
 export function moduleDefaults(engine: Engine): Record<string, number> {
   const all = {
@@ -105,6 +117,27 @@ export function moduleDefaults(engine: Engine): Record<string, number> {
   };
   if (engine === 'heretic') return { ...all, key_flyup: 57, crispy_automapstats: 1 };
   if (engine === 'hexen') return { ...all, key_jump: 57 };
+  if (engine === 'strife') {
+    // Strife has no brightmaps, and keys of its own (`M_BindStrifeControls`): no WASD, its mission
+    // on W and its jump on A, which move here, M for the mission; its inventory's end on End, which
+    // the others look ahead on, C here; and its inventory scrolled on Insert and Delete, [ and ]
+    // here, as in Heretic and Hexen.
+    const { crispy_brightmaps: _, ...strife } = all;
+    return {
+      ...strife,
+      key_alt_up: 17,
+      key_alt_down: 31,
+      key_alt_strafeleft: 30,
+      key_alt_straferight: 32,
+      key_jump: 57,
+      key_mission: 50,
+      key_lookcenter: 46,
+      key_invLeft: 26,
+      key_invRight: 27,
+      crispy_smoothmap: 1,
+      crispy_soundfull: 1,
+    };
+  }
   return {
     ...all,
     key_jump: 57,

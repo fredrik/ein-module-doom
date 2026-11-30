@@ -8,7 +8,7 @@ import { WHEEL_DOWN, WHEEL_UP } from './keys.ts';
  * the arrows, which also move through the game's menus, and turns, slowly near its middle and faster
  * further out, a tap in its middle using, with Menu, OK and Map over it; on the right a slider that
  * looks up and down and levels the view as it is let go, slid aside to jump (Heretic's Fly, up on its
- * wings) or fire, with Weapon, the next one, above it and Run, on until tapped again, below. Each presses the player's key of its control (`binds.ts`); Weapon turns the wheel the way
+ * wings; Strife jumps too) or fire, with Weapon, the next one, above it and Run, on until tapped again, below. Each presses the player's key of its control (`binds.ts`); Weapon turns the wheel the way
  * the player's next weapon is on. A finger dragged over the game turns and looks as the mouse does.
  */
 
@@ -61,7 +61,8 @@ function controls(game: Game, kept: KeptFiles): { left: TouchControl[]; right: T
   const left: TouchControl[] = [
     pill('menu', 25, 30, 36, 'Escape', 'Menu'),
     pill('map', 75, 30, 36, 'Tab', 'Map'),
-    // Enter chooses in the menus, and in Heretic and Hexen uses the artifact.
+    // Enter chooses in the menus and Strife's conversations, and in Heretic, Hexen and Strife uses
+    // the artifact or item.
     pill('ok', 50, 66, 40, 'Enter', 'OK'),
     {
       kind: 'dpad',

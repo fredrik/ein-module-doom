@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds Crispy Doom's three games to WebAssembly for the module's engine worker: doom, heretic and
-# hexen, each an ES module glue (<game>.js) and its wasm, single-threaded, with no SDL, no DOM and
+# Builds Crispy Doom's four games to WebAssembly for the module's engine worker: doom, heretic,
+# hexen and strife, each an ES module glue (<game>.js) and its wasm, single-threaded, with no SDL, no DOM and
 # no main loop (ein_main.c, ein_video.c); and the server of the games EiN hosts, which the
 # doom-server service runs in a worker (doom-server.js and its wasm, ein_server.c). Run in the emsdk image by engine/Containerfile, from a
 # directory holding crispy/ (Crispy Doom with the patches here applied), SDL/ (SDL 2's headers, which the
@@ -41,10 +41,13 @@ jobs=${EMCC_CORES:-2}
 echo "$common" | tr ' ' '\n' | grep . | xargs -P "$jobs" -I{} sh -c \
   'emcc $0 -c "$1" -o "obj/common/$(echo "$1" | tr / _).o"' "$CFLAGS" {}
 
-for game in doom heretic hexen; do
+for game in doom heretic hexen strife; do
   mkdir -p "obj/$game"
   define=$(echo "$game" | tr a-z A-Z)
-  ls crispy/src/$game/*.c ein/ein_main.c ein/ein_net.c | xargs -P "$jobs" -I{} sh -c \
+  # Strife is played alone: it joins no game EiN hosts (ein_solo.c in ein_net.c's place).
+  net=ein/ein_net.c
+  [ "$game" = strife ] && net=ein/ein_solo.c
+  ls crispy/src/$game/*.c ein/ein_main.c $net | xargs -P "$jobs" -I{} sh -c \
     'emcc $0 -DEIN_$1 -Icrispy/src/$2 -c "$3" -o "obj/$2/$(basename "$3" .c).o"' "$CFLAGS" "$define" "$game" {}
 
   # The glue is an ES module for a worker that runs nothing by itself: the worker starts the game
@@ -61,7 +64,7 @@ for game in doom heretic hexen; do
   mv "$out/$game.js.new" "$out/$game.js"
 done
 
-# The server: Crispy's own, which runs no game and so is the same for the three, with what its files
+# The server: Crispy's own, which runs no game and so is the same for the three played together, with what its files
 # call of the network module, the timer and the system (ein_server.c), and the zone allocator on
 # malloc, as Crispy's dedicated server has it. It runs in a Deno worker, which Emscripten's web
 # runtime suits once it is handed the wasm.

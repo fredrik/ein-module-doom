@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 /**
- * The module's engine worker (`engine.ts` starts it): Crispy Doom's Doom, Heretic or Hexen,
+ * The module's engine worker (`engine.ts` starts it): Crispy Doom's Doom, Heretic, Hexen or Strife,
  * Emscripten's builds in `assets/`, runs here rather than in the page, on the games module's kit
  * (`@games/engine`). The WADs are read from EiN as the game asks for them, a piece at a time with
  * range requests, so a level is downloaded as it is played; the player's saves and settings are
@@ -9,11 +9,12 @@
  *
  * What the game writes, its saves and its settings, goes back to the page as it changes: after each
  * tick the worker looks at the settings files and the saves folder, which change only as the game
- * saves, quits or closes a menu, and hands over each file written since. A Hexen slot is a folder of
- * its files, handed over whole, so the maps a save no longer has are gone from the player's too.
+ * saves, quits or closes a menu, and hands over each file written since. A Hexen or Strife slot is a
+ * folder of its files, handed over whole, so the maps a save no longer has are gone from the
+ * player's too.
  */
 import { argv, type Boot, type EmscriptenFS, type EmscriptenModule, type Engine, FrameCanvas, heapSound, type Kept, serveEngine, startEmscripten } from '@games/engine';
-import { type DoomInput, type DoomStart, HEXEN_WORKING_SLOTS, hexenSlot, SAVES, SETTINGS } from './start.ts';
+import { type DoomInput, type DoomStart, HEXEN_WORKING_SLOTS, hexenSlot, SAVES, SETTINGS, strifeSlot } from './start.ts';
 
 /** What the engine's platform layer exports (`engine/ein_main.c`, `engine/ein_video.c`, `engine/ein_sound.c`), beside Emscripten's own. */
 type CrispyModule = Omit<EmscriptenModule, 'FS'> & {
@@ -65,10 +66,10 @@ const stamp = (path: string): string | undefined => {
   }
 };
 
-/** The files in the saves folder. */
-const saves = (): string[] => {
+/** The files in the saves folder, or in `folder` in it. */
+const saves = (folder = SAVES): string[] => {
   try {
-    return game.FS.readdir(SAVES).filter((name) => name !== '.' && name !== '..');
+    return game.FS.readdir(folder).filter((name) => name !== '.' && name !== '..');
   } catch {
     return [];
   }
@@ -85,8 +86,8 @@ function written(path: string): boolean {
 
 /**
  * Hand the page each settings file and save the game wrote since this last looked: Doom's and
- * Heretic's saves a file each, a Hexen slot a folder of its files (`slot<slot>/`), all of them or
- * none once the slot was cleared.
+ * Heretic's saves a file each, a Hexen slot a folder of its files (`slot<slot>/`) and a Strife slot
+ * its own folder (`strfsav<slot>.ssg/`), all of them or none once the slot was cleared.
  */
 function keepWritten(): void {
   const { main, crispy } = SETTINGS[boot.payload.engine];
@@ -97,6 +98,11 @@ function keepWritten(): void {
     }
   }
   const names = saves();
+  if (boot.payload.engine === 'strife') {
+    if (files.length) boot.keep({ files });
+    keepStrifeSlots(names);
+    return;
+  }
   if (boot.payload.engine !== 'hexen') {
     for (const name of names) {
       if (
@@ -141,6 +147,27 @@ function keepWritten(): void {
   }
 }
 
+/** Strife's slots among `names`, the saves folder's, that have a file written or a file gone, each handed over whole. */
+function keepStrifeSlots(names: string[]): void {
+  const changed = new Set<string>();
+  for (const folder of names.filter(strifeSlot)) {
+    if (saves(`${SAVES}/${folder}`).map((name) => written(`${SAVES}/${folder}/${name}`)).some(Boolean)) changed.add(folder);
+  }
+  for (const path of [...seen.keys()]) {
+    const [folder, name] = path.startsWith(`${SAVES}/`) ? path.slice(SAVES.length + 1).split('/') : [];
+    if (name !== undefined && strifeSlot(folder) && !saves(`${SAVES}/${folder}`).includes(name)) {
+      seen.delete(path);
+      changed.add(folder);
+    }
+  }
+  for (const folder of changed) {
+    boot.keep({
+      folder,
+      files: saves(`${SAVES}/${folder}`).map((name) => ({ name: `${folder}/${name}`, data: game.FS.readFile(`${SAVES}/${folder}/${name}`) })),
+    });
+  }
+}
+
 /** Set the setting `name` to `value`, as the settings file would. */
 function setVariable(name: string, value: string): void {
   const at = game.stringToNewUTF8(name);
@@ -158,6 +185,9 @@ const engine: Engine<DoomStart> = {
       written(`/${name}`);
     }
     for (const name of saves()) written(`${SAVES}/${name}`);
+    for (const folder of saves().filter(strifeSlot)) {
+      for (const name of saves(`${SAVES}/${folder}`)) written(`${SAVES}/${folder}/${name}`);
+    }
     // Without sound the music is made at a rate nothing asks for, and never pulled.
     if (boot.sampleRate) {
       sound = heapSound(game, (at, count) => game._ein_audio_render(at, count));

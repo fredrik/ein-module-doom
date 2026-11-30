@@ -1,4 +1,4 @@
-# Builds Crispy Doom's Doom, Heretic and Hexen to WebAssembly for the module's engine worker:
+# Builds Crispy Doom's Doom, Heretic, Hexen and Strife to WebAssembly for the module's engine worker:
 # assets/<game>.js and assets/<game>.wasm, single-threaded, with no SDL, no DOM and no main loop
 # (build.sh, ein_main.c, ein_video.c). The sound effects are mixed in the engine (ein_sound.c) over
 # Crispy's OPL music on the Nuked OPL3 emulator (opl_ein.c), rendered as the worker asks for it.
@@ -25,16 +25,16 @@ RUN git init -q /src/SDL \
   && git -C /src/SDL fetch -q --depth 1 https://github.com/libsdl-org/SDL.git ${SDL_COMMIT} \
   && git -C /src/SDL checkout -q FETCH_HEAD
 
-# Each game's loop hands its frame to the worker rather than running forever (loop.patch); Doom
-# calls each state's action with as many arguments as it takes, which WebAssembly holds it to
-# (actions.patch); and the games are played together on servers EiN hosts, joined from the page or
-# the game's own menu, a game under way too, which its new player plays through to where the others
-# are first (multiplayer.patch).
+# Each game's loop hands its frame to the worker rather than running forever, Strife's wipe going
+# on a step a frame (loop.patch); Doom calls each state's action with as many arguments as it takes,
+# which WebAssembly holds it to (actions.patch); and Doom, Heretic and Hexen are played together on
+# servers EiN hosts, joined from the page or the game's own menu, a game under way too, which its new
+# player plays through to where the others are first (multiplayer.patch). Strife is played alone.
 COPY loop.patch actions.patch multiplayer.patch /src/
 RUN git -C /src/crispy apply /src/loop.patch /src/actions.patch /src/multiplayer.patch
 
 WORKDIR /src
-COPY config.h ein_main.c ein_net.c ein_server.c ein_video.c ein_sound.c ein_sdl.c ein_stubs.c net_ein.c opl_ein.c ein/
+COPY config.h ein_main.c ein_net.c ein_solo.c ein_server.c ein_video.c ein_sound.c ein_sdl.c ein_stubs.c net_ein.c opl_ein.c ein/
 COPY build.sh ./
 
 # Two compilers at a time keep the build's memory small beside a running EiN.

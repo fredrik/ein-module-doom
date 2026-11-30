@@ -99,3 +99,136 @@ index ff1bf1c2..a94ed8f5 100644
      {
          static int oldgametic;
          // Frame syncronous IO operations
+diff --git a/src/strife/d_main.c b/src/strife/d_main.c
+index d4fc0d8..07cd0a9 100644
+--- a/src/strife/d_main.c
++++ b/src/strife/d_main.c
+@@ -93,6 +93,7 @@
+ //  calls I_GetTime, I_StartFrame, and I_StartTic
+ //
+ void D_DoomLoop (void);
++void EIN_MainLoop(void (*run_frame)(void)); // [EiN]
+ 
+ static boolean D_AddFile(char *filename);
+ 
+@@ -201,6 +202,10 @@ void D_ProcessEvents (void)
+ //
+ gamestate_t     wipegamestate = GS_UNKNOWN;
+ 
++// [EiN] Whether a wipe is under way, and the tic of its last step.
++static boolean wiping = false;
++static int wipestart;
++
+ void D_Display (void)
+ {
+     static  boolean             viewactivestate = false;
+@@ -210,11 +215,7 @@ void D_Display (void)
+     static  boolean             fullscreen = false;
+     static  gamestate_t         oldgamestate = -1;
+     static  int                 borderdrawcount;
+-    int                         nowtime;
+-    int                         tics;
+-    int                         wipestart;
+     int                         y;
+-    boolean                     done;
+     boolean                     wipe;
+     boolean                     redrawsbar;
+ 
+@@ -422,27 +423,38 @@ void D_Display (void)
+     // wipe update
+     wipe_EndScreen(0, 0, SCREENWIDTH, SCREENHEIGHT);
+ 
++    // [EiN] the wipe goes on a step a frame (D_WipeFrame), as the page
++    // asks for the frames, rather than this one waiting for its end
+     wipestart = I_GetTime () - 1;
++    wiping = true;
++}
+ 
+-    do
++// [EiN] A step of the wipe once its tics have come: the frames show
++// it until it is done, and the game waits for it as it did.
++static void D_WipeFrame (void)
++{
++    int nowtime = I_GetTime ();
++    int tics = nowtime - wipestart;
++    boolean done;
++
++    if (tics < 3) // haleyjd 08/23/2010: [STRIFE] Changed from == 0 to < 3
+     {
+-        do
+-        {
+-            nowtime = I_GetTime ();
+-            tics = nowtime - wipestart;
+-            I_Sleep(1);
+-        } while (tics < 3); // haleyjd 08/23/2010: [STRIFE] Changed from == 0 to < 3
+-
+-        // haleyjd 08/26/10: [STRIFE] Changed to use ColorXForm wipe.
+-        wipestart = nowtime;
+-        done = wipe_ScreenWipe(wipe_ColorXForm
+-                               , 0, 0, SCREENWIDTH, SCREENHEIGHT, tics);
+-        I_UpdateNoBlit ();
+-        M_Drawer ();                            // menu is drawn even on top of wipes
+-        I_FinishUpdate ();                      // page flip or blit buffer
+-    } while (!done);
+-
+-    screenwipe = false; // [crispy]
++        return;
++    }
++
++    // haleyjd 08/26/10: [STRIFE] Changed to use ColorXForm wipe.
++    wipestart = nowtime;
++    done = wipe_ScreenWipe(wipe_ColorXForm
++                           , 0, 0, SCREENWIDTH, SCREENHEIGHT, tics);
++    I_UpdateNoBlit ();
++    M_Drawer ();                            // menu is drawn even on top of wipes
++    I_FinishUpdate ();                      // page flip or blit buffer
++
++    if (done)
++    {
++        wiping = false;
++        screenwipe = false; // [crispy]
++    }
+ }
+ 
+ //
+@@ -616,6 +628,8 @@ void EnableLoadingDisk(void)
+ //
+ //  haleyjd 08/23/10: [STRIFE] Verified unmodified.
+ //
++static void D_RunFrame (void);
++
+ void D_DoomLoop (void)
+ {
+     if (demorecording)
+@@ -644,7 +658,19 @@ void D_DoomLoop (void)
+         wipegamestate = gamestate;
+     }
+ 
+-    while (1)
++    // [EiN] the worker runs the frames, as the page asks for them
++    EIN_MainLoop(D_RunFrame);
++}
++
++static void D_RunFrame (void)
++{
++    // [EiN] a wipe under way has the frame, the game waiting for it
++    if (wiping)
++    {
++        D_WipeFrame ();
++        return;
++    }
++
+     {
+         static int oldgametic;
+ 
+@@ -661,7 +687,9 @@ void D_DoomLoop (void)
+         }
+ 
+         // Update display, next frame, with current state.
+-        if (screenvisible)
++        // [EiN] once a tic has run: TryRunTics no longer waits for the
++        // first, which chooses the first page the title screens show
++        if (screenvisible && gametic > 0)
+             D_Display ();
+     }
+ }

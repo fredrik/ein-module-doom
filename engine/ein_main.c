@@ -14,8 +14,8 @@
 //
 // DESCRIPTION:
 //	The engine's entry for the module's worker (ui/doom/engine-worker.ts),
-//	in place of i_main.c: Crispy Doom, Heretic or Hexen with no loop of
-//	its own. The worker puts the WADs and the player's files in
+//	in place of i_main.c: Crispy Doom, Heretic, Hexen or Strife with no
+//	loop of its own. The worker puts the WADs and the player's files in
 //	Emscripten's file system and calls ein_start once, which starts the
 //	game as main did; the game's loop (loop.patch) hands its frame to
 //	EIN_MainLoop rather than run it forever, and ein_tick runs it each
@@ -46,9 +46,9 @@ void D_DoomMain (void);
 extern int ein_display_width;
 extern int ein_display_height;
 
-// Whether the game's menu is up: Doom's menuactive, Heretic's and
-// Hexen's MenuActive. The build names the game (EIN_DOOM).
-#ifdef EIN_DOOM
+// Whether the game's menu is up: Doom's and Strife's menuactive,
+// Heretic's and Hexen's MenuActive. The build names the game (EIN_DOOM).
+#if defined(EIN_DOOM) || defined(EIN_STRIFE)
 extern boolean menuactive;
 #define MENU_ACTIVE menuactive
 #else

@@ -1,6 +1,6 @@
 Drop the WAD files. Each is a game of its own, named after its file without `.wad`. An IWAD is a
-whole game, a PWAD adds levels to one, and its maps say which game: Hexen's have scripts, the rest
-play on Doom, then Heretic.
+whole game, a PWAD adds levels to one, and its maps say which game: Hexen's have scripts, Strife's
+conversations, the rest play on Doom, then Heretic.
 
 #### Doom
 
@@ -25,6 +25,13 @@ heretic1.wad              the shareware episode
 ```text
 hexen.wad                 Hexen, or its four-level demo
 hexdd.wad                 Deathkings, played on hexen.wad
+```
+
+#### Strife
+
+```text
+strife1.wad               Strife: Quest for the Sigil, played alone
+voices.wad                its spoken conversations, into the Strife game
 ```
 
 #### Free downloads

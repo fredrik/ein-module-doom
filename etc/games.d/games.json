@@ -45,7 +45,8 @@
     }
   ],
   "drops": [
-    { "place": "new", "label": "an IWAD, a whole game of Doom, Heretic or Hexen", "name": "\\.wad$", "magic": [{ "at": 0, "text": "IWAD" }] },
+    { "place": "game", "label": "Strife's voices, for its conversations", "name": "^voices\\.wad$", "families": ["strife"] },
+    { "place": "new", "label": "an IWAD, a whole game of Doom, Heretic, Hexen or Strife", "name": "^(?!voices\\.wad$).*\\.wad$", "magic": [{ "at": 0, "text": "IWAD" }] },
     { "place": "new", "label": "a PWAD, levels for one of them", "name": "\\.wad$", "magic": [{ "at": 0, "text": "PWAD" }] }
   ],
   "multiplayer": {

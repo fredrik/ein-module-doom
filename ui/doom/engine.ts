@@ -6,7 +6,7 @@ import { inCrispy, moduleDefaults, settingsOf, withSetting } from './binds.ts';
 import { scancode, WHEEL_DOWN, WHEEL_UP } from './keys.ts';
 import { type DoomInput, type DoomStart, enginePath, SAVES, SETTINGS } from './start.ts';
 
-/** Where the module's built engines sit in EiN's tree: `doom`, `heretic` and `hexen`, each a glue and its wasm. */
+/** Where the module's built engines sit in EiN's tree: `doom`, `heretic`, `hexen` and `strife`, each a glue and its wasm. */
 const ASSETS = '/usr/modules/doom/assets';
 
 /**
@@ -27,9 +27,10 @@ function startingSettings(data: Uint8Array | undefined, defaults: [string, numbe
 
 /**
  * Start `game`'s WAD, and the IWAD under it when it is a PWAD, read from the IWAD's own game, on its
- * engine, Crispy Doom's Doom, Heretic or Hexen, in the module's engine worker (`engine-worker.ts`,
- * `mod.json` `ui.workers`). The game's file system has the WADs under their files' own names, which
- * is what the games tell themselves apart by, read from EiN as they ask for them; and the player's `kept` files where the
+ * engine, Crispy Doom's Doom, Heretic, Hexen or Strife, in the module's engine worker
+ * (`engine-worker.ts`, `mod.json` `ui.workers`). The game's file system has the WADs under their files' own names, which
+ * is what the games tell themselves apart by, read from EiN as they ask for them, Strife's voices
+ * beside its IWAD, where it looks for them; and the player's `kept` files where the
  * game reads them, its saves in `SAVES` listed by Load Game, its settings read as it starts.
  * `sound` plays what the engine mixes; without it the game is silent. `onKeep` hears each game
  * saved, and the settings as the game writes them, on Quit and as its menu closes.
@@ -54,7 +55,7 @@ export async function startDoom(
     );
   }
   const engine = game.engine;
-  const { iwad } = game;
+  const { iwad, voices } = game;
   const wads = iwad ? ['-iwad', `/${iwad.file}`, '-file', `/${game.file}`] : ['-iwad', `/${game.file}`];
   const { main, crispy } = SETTINGS[engine];
   const defaults = Object.entries(moduleDefaults(engine));
@@ -82,6 +83,7 @@ export async function startDoom(
     lazy: [
       { path: `/${game.file}`, url: fileUrl(`${game.path}/${game.file}`), size: game.size },
       ...(iwad ? [{ path: `/${iwad.file}`, url: fileUrl(`${iwad.path}/${iwad.file}`) }] : []),
+      ...(voices ? [{ path: `/${voices}`, url: fileUrl(`${game.path}/${voices}`) }] : []),
     ],
     files: [
       ...settings,

@@ -6,8 +6,8 @@ import { KEPT } from './doom/start.ts';
 import { touch } from './doom/touch.ts';
 
 /**
- * Doom, Heretic and Hexen on the games module's page for a game and its dashboard card: a game is a
- * WAD, in a game node of its own. A game is hosted for others to join on its page (Start server),
+ * Doom, Heretic, Hexen and Strife on the games module's page for a game and its dashboard card: a
+ * game is a WAD, in a game node of its own. A game but Strife's is hosted for others to join on its page (Start server),
  * which the doom-server service runs; Join at the foot of the frame, or Join Game in the game's own
  * menu, enters one, a game under way too. ⋮ Share makes a link to the game, whose holder plays it
  * and joins its hosted games.
@@ -22,7 +22,7 @@ export const adapter: GameAdapter<Game> = {
     return await startDoom({ game, ...options });
   },
   help:
-    "The mouse looks and fires, its right button runs forward, WASD or the arrows move, E uses, Space jumps (in Heretic it flies up), Shift runs, Escape is the menu, Tab the map. The menu's Join Game finds the games hosted here.",
+    "The mouse looks and fires, its right button runs forward, WASD or the arrows move, E uses (in Strife it talks too), Space jumps (in Heretic it flies up), Shift runs, Escape is the menu, Tab the map. Strife: Enter uses the item, [ and ] choose another, M is the mission. The menu's Join Game finds the games hosted here.",
   // The player's keys on the keyboard and the mouse, which the games page shows where a keyboard
   // plays, beside the menu's and the map's keys; they change in the Keys dialog.
   keys: {

@@ -8,8 +8,8 @@ import { settingOf } from './keys.ts';
 
 /**
  * The keyboard and the mouse a game is played with, drawn with the player's keys on them: those
- * that move, fire, use and run, and Heretic's and Hexen's own, and what the mouse's buttons and
- * wheel do. Doom has no menu to change its keys in, so the Keys dialog is where they change: a click
+ * that move, fire, use and run, and Heretic's, Hexen's and Strife's own, and what the mouse's
+ * buttons and wheel do. Doom has no menu to change its keys in, so the Keys dialog is where they change: a click
  * on a key and then a key gives it that key (`bindKey`), in the game running too.
  */
 
@@ -18,15 +18,17 @@ const CAPS: Record<string, { x: number; y: number; w: number }> = {
   fire: { x: 0, y: 2, w: 60 },
   forward: { x: 78, y: 2, w: 34 },
   artifact: { x: 120, y: 2, w: 44 },
+  item: { x: 120, y: 2, w: 44 },
   left: { x: 40, y: 42, w: 34 },
   back: { x: 78, y: 42, w: 34 },
   right: { x: 116, y: 42, w: 34 },
   fly: { x: 158, y: 42, w: 44 },
+  mission: { x: 158, y: 42, w: 44 },
   run: { x: 0, y: 82, w: 60 },
 };
 
 /** Each game's control on Space, the wide cap: what goes up, as Quake's Space does. Use is then a key of its own. */
-const SPACE: Record<Engine, string> = { doom: 'jump', heretic: 'fly', hexen: 'jump' };
+const SPACE: Record<Engine, string> = { doom: 'jump', heretic: 'fly', hexen: 'jump', strife: 'jump' };
 
 /** Where a control's cap is in `engine`'s drawing. */
 function capAt(engine: Engine, id: string): { x: number; y: number; w: number } {

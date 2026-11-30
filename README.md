@@ -1,15 +1,15 @@
 # doom
 
-A module for [EiN](https://einhq.eu) that plays Doom, Heretic and Hexen in the browser.
+A module for [EiN](https://einhq.eu) that plays Doom, Heretic, Hexen and Strife in the browser.
 
 The games have sound and music, mouse look, keys you can rebind, and controls for a touch screen.
-They are played alone or together, on servers EiN hosts, and a link shares a game with someone who
-has no account. They are on EiN's **Games** page, which the games module gives: this module brings
+They are played alone or, but for Strife, together, on servers EiN hosts, and a link shares a game
+with someone who has no account. They are on EiN's **Games** page, which the games module gives: this module brings
 the engines and the WADs, and the games module the page each is played on, the saves, the sound,
 and the upload of a WAD you drop on the page.
 
-The engines are [Crispy Doom](https://github.com/fabiangreffrath/crispy-doom)'s Doom, Heretic and
-Hexen, each built to WebAssembly with Emscripten, single-threaded, with a platform layer of their
+The engines are [Crispy Doom](https://github.com/fabiangreffrath/crispy-doom)'s Doom, Heretic,
+Hexen and Strife, each built to WebAssembly with Emscripten, single-threaded, with a platform layer of their
 own (`engine/ein_*.c`) and no SDL. A game runs in the module's Web Worker, on the games module's kit
 for an engine in a worker, not on the page: the worker loads its engine at runtime from the
 module's `assets/` directory and reads the WADs from EiN a piece at a time as the game asks for
@@ -67,16 +67,21 @@ Click the game, so it has the keyboard and the mouse. They play as the quake mod
 where the game has the same: the mouse looks around, up and down too, its left button fires and its
 right runs forward, the wheel changes weapons; WASD or the arrows move, Ctrl fires, Shift runs, Alt
 strafes; Escape opens the game's menu and gives the mouse back, Tab shows the map. E opens doors,
-and Space goes up, as in Quake: Doom and Hexen jump, Heretic, which does not, flies up once it has
-wings. Heretic and Hexen also fly and use their artifacts from the keyboard. While the game
+and Space goes up, as in Quake: Doom, Hexen and Strife jump, Heretic, which does not, flies up once
+it has wings. Heretic and Hexen also fly and use their artifacts from the keyboard. While the game
 has the focus it takes these keys before EiN does, Alt+letter included; click outside it to give
 them back.
+
+Strife has keys of its own, which the module moves off WASD: E also talks, and in a conversation
+the arrows choose an answer and Enter gives it; Enter uses the item chosen in the inventory, [ and ]
+choose another, Backspace drops it, H uses a medical kit, Q shows what you carry, M the mission,
+and C levels the view.
 
 On a phone or a tablet the game is played full screen, the screen turned on its side, with
 controls beside it. On the left a joystick walks forward and back, and through the game's menus, and
 turns, slowly near its middle and faster the further out, and a tap in its middle uses; over it
-**Menu** is Escape, **OK** chooses in a menu (Enter, which in Heretic and Hexen also uses the
-artifact), and **Map** shows the map. On the right a slider looks up and down, faster the further
+**Menu** is Escape, **OK** chooses in a menu and answers in Strife's conversations (Enter, which
+in Heretic, Hexen and Strife also uses the artifact or item), and **Map** shows the map. On the right a slider looks up and down, faster the further
 from its middle, and levels the view again when let go; slid a little left it jumps (Heretic's
 **Fly**, up on its wings), right it fires. **Weapon** above it takes the next weapon, and **Run**
 below it runs until tapped again. A finger dragged over the game turns and looks around as the mouse
@@ -95,7 +100,8 @@ Quit in Doom's menu leaves the page as it was before **Play**.
 
 ## Play together
 
-Playing together is in the game's page's header, as the games module gives it to any game module
+Doom, Heretic and Hexen are played together; Strife is played alone, and its page has no server to
+start or join. Playing together is in the game's page's header, as the games module gives it to any game module
 that asks. **Start server** starts a server of the WAD that everyone here can play on: choose the
 map, deathmatch (everyone against everyone) or cooperative (together against the monsters), and how
 many may play, from 2 to 4. It is played at Hurt Me Plenty, a deathmatch without the map's monsters.
@@ -160,15 +166,19 @@ a game is the module's name and the game's:
 each WAD you play, so a save is loaded only into the game it was made in and nobody else sees it.
 Crispy has pages of six slots each. A Doom slot is a file, `doomsav<slot>.dsg`, and a Heretic slot
 `hticsav<slot>.hsg`; a Hexen slot is a folder, `slot<slot>/`, of the files Hexen keeps for it, one
-for the slot and one for each map of the hub it remembers.
+for the slot and one for each map of the hub it remembers. Strife has a page of six slots, each a
+folder as Strife has it, `strfsav<slot>.ssg/`, of its name, its mission and a file for each map it
+remembers; a new game asks for the slot and a name first, and Strife saves into it as you go from
+one map to another.
 
 The settings are kept beside the saves, each WAD's its own, so a change made playing one WAD stays
-with it. They are two files: the game's own, `default.cfg`, `heretic.cfg` or `hexen.cfg`, with the volumes, the screen
-size, messages and the keys bound, and Crispy's, `crispy-doom.cfg`, `crispy-heretic.cfg` or
-`crispy-hexen.cfg`, with Crispy's further ones. Until you change them, mouse look is on, the games
+with it. They are two files: the game's own, `default.cfg`, `heretic.cfg`, `hexen.cfg` or `strife.cfg`, with the volumes, the screen
+size, messages and the keys bound, and Crispy's, `crispy-doom.cfg`, `crispy-heretic.cfg`,
+`crispy-hexen.cfg` or `crispy-strife.cfg`, with Crispy's further ones. Until you change them, mouse look is on, the games
 are drawn at 16:9 and as many frames as the screen shows, and they play with the Crispness the
-household chose: brightmaps, translucency, smooth lighting, freelook and a dot of a crosshair in
-all three, and in Doom jumping, coloured blood and status bar, and more. The settings are written
+household chose: translucency, smooth lighting, freelook and a dot of a crosshair in all four,
+brightmaps but in Strife, which has none, and in Doom jumping, coloured blood and status bar, and
+more. The settings are written
 when you close the game's menu, quit, go to another page of EiN's or close the tab, and read when
 the game starts, all but the sound's sample rate, which is the browser's.
 
@@ -189,11 +199,14 @@ after its file without `.wad`, the next free name when that one is taken, and ap
 
 - An IWAD is a whole game: `doom.wad`, `doom2.wad`, `plutonia.wad`, `tnt.wad`, the shareware
   `doom1.wad`; `heretic.wad` or the shareware `heretic1.wad`; `hexen.wad`, the full game or its
-  demo. Its card calls a known one by its game's name; an IWAD by another name is played as the game
-  its lumps say.
+  demo; `strife1.wad`. Its card calls a known one by its game's name; an IWAD by another name is
+  played as the game its lumps say.
+- `voices.wad`, Strife's spoken conversations, is no game: dropped on the Games page it goes into
+  the Strife game, which plays them; without it Strife's conversations are text alone.
 - A PWAD adds levels or changes to a game. Playing one plays it over an IWAD it fits, another game,
   which its node names as the game it needs: one whose maps
-  have scripts over Hexen (`hexdd.wad`, Deathkings of the Dark Citadel, is one), one with `MAP01`
+  have scripts over Hexen (`hexdd.wad`, Deathkings of the Dark Citadel, is one), one with Strife's
+  conversations (`SCRIPT00`) over Strife, one with `MAP01`
   levels over Doom II (or Final Doom, or Freedoom: Phase 2), one with `E1M1` episodes over Doom (or
   Freedoom: Phase 1), or over Heretic where there is no Doom with episodes. The games will not add a
   PWAD to a shareware or demo IWAD.
@@ -204,13 +217,10 @@ menu of a game's page, deletes it for everyone; the free game data is offered ag
 is gone. In EiN's terminal, `games-fetch doom` with `freedoom1`, `freedoom2`, `heretic1` or `hexen`
 fetches it, as **Download** does.
 
-Strife runs on Crispy Doom too, but this module does not build it: a game holding Strife's WADs is
-left off the Games page.
-
 An installation that kept the WADs in one folder, `/groups/users/doom`, has them made games of their
 own the first time the module is set up (`setup.sh`, with the games module's `games-adopt`): each is
 named after its file without `.wad`, keeps its cover, and players' saves and favourites follow it.
-Strife's WADs stay in the folder, which goes once nothing else is in it.
+Strife's voices go into its game, `strife1`. The folder goes once nothing else is in it.
 
 In EiN's terminal, `doom-wads` lists the games with their titles and the game each is played on, and
 the free game data not fetched yet; `games-list` lists them with every other game module's games.
@@ -228,51 +238,53 @@ did out of a Sound Blaster in 1993. The game's sound volume menu sets both.
 
 No starting on a map: the games module has it for a game module that asks for it; the module does
 not ask yet. A game played together cannot be saved and loaded as one: Doom's own netgame save is
-each player's, and loading one needs every player to have it.
+each player's, and loading one needs every player to have it. Strife is not played together: its
+netgame, deathmatch alone, waits for `engine/multiplayer.patch` to take it in.
 
 ## Layout
 
-| Path                                       | What it is for                                                                                                                                                                                                                         |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mod.json`                                 | The manifest: the games module it needs, the engine's worker, and the routes of a game's page and the dashboard card.                                                                                                                  |
-| `etc/games.d/games.json`                   | What the games module knows of the module: its title, icon and route, its list and fetch commands, the free game data it offers, a game each, the WADs it takes when dropped, each a new game, and how its games are played together.  |
-| `etc/games.d/help.md`                      | What the Games page's help says of the WADs to drop.                                                                                                                                                                                   |
-| `setup.sh`                                 | Run at each setup of the module: once, makes each WAD of an installation's old WAD folder, `/groups/users/doom`, a game of its own with `games-adopt`.                                                                                 |
-| `ui/pages/game.tsx`                        | A game's page, `/games/doom/<game>`: the games module's page for a game, with the module's adapter.                                                                                                                                    |
-| `ui/cards/demo.tsx`                        | The dashboard card, offered in `etc/dashboard.d/cards.json`: the games module's demo card, a game running its demos.                                                                                                                   |
-| `ui/adapter.ts`                            | The adapter the games module plays the WADs with: lists them, starts one, says how it is played, draws its keys, and names the saves and settings kept.                                                                                |
-| `ui/doom/engine.ts`                        | Starts a WAD on its engine in the worker: the build, the command line, the WADs to read from EiN, the player's saves and settings, the keys and the mouse.                                                                             |
-| `ui/doom/engine-worker.ts`                 | The engine's worker: loads the game's build, starts it, and answers each frame with its picture and sound, and the saves and settings the game writes.                                                                                 |
-| `ui/doom/start.ts`                         | What the page and the worker share: what the engine is started with, and where the player's files are in the game's file system.                                                                                                       |
-| `ui/doom/keys.ts`                          | Browser key codes to SDL's scancodes, which the engine takes, and to the numbers the settings files keep keys as.                                                                                                                      |
-| `ui/doom/binds.ts`                         | The player's keys and mouse buttons out of the settings files, and a key changed in the Keys dialog, written back and handed to the game.                                                                                              |
-| `ui/doom/pad.tsx`                          | The drawing of the keyboard and the mouse with the player's keys, in the page's header and the Keys dialog, where a click and a key change one.                                                                                        |
-| `ui/doom/touch.ts`                         | The controls on a touch screen beside the game, pressing the player's keys, and how far a finger dragged over the game turns it.                                                                                                       |
-| `bin/doom-wads`                            | Lists the games, a WAD each, with their titles, title screens and IWADs, and the free game data not fetched yet, for the Games page, a game's page and the card's choice of game.                                                      |
-| `lib/wads.ts`, `lib/api.ts`                | The module's games and the WAD in each, the games known by name, the game a WAD is played on and the IWAD a PWAD needs, the drop-in's free game data not fetched yet, and the shape `doom-wads` answers in.                            |
-| `lib/titlepic.ts`                          | Draws a WAD's title screen out of Doom's `TITLEPIC` or Heretic's and Hexen's `TITLE` and its palette, as a PNG.                                                                                                                        |
-| `bin/doom-fetch`                           | Fetches Heretic's shareware into a new game, `heretic1`, for `games-fetch`, its installer split in two; the drop-in's `offers` say the rest, which `games-fetch` fetches itself.                                                       |
-| `bin/doom-server`, `services/doom-server/` | The service that runs the hosted games with the games module's `GameServers`: `lib/server.ts` runs each server in a worker of its own with the games module's `startWasmServer`.                                                       |
-| `engine/ein_main.c`                        | The engine's start and tick for the worker, in place of Crispy's `i_main.c`.                                                                                                                                                           |
-| `engine/ein_video.c`                       | The frame and the input for the worker, in place of Crispy's `i_video.c`: the 8-bit frame as R, G, B, A bytes, the keys and the mouse as SDL's events.                                                                                 |
-| `engine/ein_sound.c`                       | The sound module: mixes the effects on their channels over the music, as the worker asks for samples.                                                                                                                                  |
-| `engine/opl_ein.c`                         | Crispy's OPL library on Nuked OPL3, rendering the music under the effects.                                                                                                                                                             |
-| `engine/ein_sdl.c`                         | The few SDL calls left outside video, sound and the joystick: the time, the configuration directory, the input's state.                                                                                                                |
-| `engine/ein_stubs.c`                       | What the engine has no use for: the joystick, ENDOOM, the startup screens, the network's text-mode waiting screen.                                                                                                                     |
-| `engine/net_ein.c`                         | The network module, in place of SDL_net's UDP: the datagrams go through the page's or the server's network over EiN's socket nodes.                                                                                                    |
-| `engine/ein_net.c`                         | Joining a hosted game a frame at a time: connecting, the game's start, playing a game under way through to now; and the search Join Game lists.                                                                                        |
-| `engine/ein_server.c`                      | The hosted games' server for the doom-server service's worker: Crispy's own server, started with the game's settings and run every few milliseconds.                                                                                   |
-| `engine/config.h`                          | What Crispy's build system would write into `config.h`.                                                                                                                                                                                |
-| `engine/loop.patch`                        | Makes each game's loop hand its frame to the worker rather than run forever, and Doom's screen melt wait by returning rather than spinning.                                                                                            |
-| `engine/actions.patch`                     | Calls each of Doom's state actions with as many arguments as it takes, which WebAssembly holds it to.                                                                                                                                  |
-| `engine/multiplayer.patch`                 | Playing together: the server starts a hosted game itself and seats a player while it is played at a tic every game is told of, keeping the tics played, which whoever joins asks for and plays through; Join Game in each game's menu. |
-| `engine/build.sh`                          | Compiles and links the three games and the server.                                                                                                                                                                                     |
-| `engine/Containerfile`                     | The build: pinned emsdk image, Crispy Doom release and SDL headers.                                                                                                                                                                    |
-| `assets/<game>.js`, `assets/<game>.wasm`   | The built engines, `doom`, `heretic` and `hexen`, committed, since a module is installed as its repository stands. `assets/doom-build.txt` says what built them.                                                                       |
-| `assets/doom-server.*`                     | The built server, which the doom-server service runs.                                                                                                                                                                                  |
-| `scripts/build-engine.sh`                  | Rebuilds the engines in `assets/`.                                                                                                                                                                                                     |
-| `test/smoke.mjs`                           | Signs in with headless Chrome, plays a little, saves screenshots.                                                                                                                                                                      |
-| `deno.jsonc`                               | Generated from `mod.json` by core's `deno task sync:modules`, for type-checking in a core checkout.                                                                                                                                    |
+| Path                                       | What it is for                                                                                                                                                                                                                                      |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mod.json`                                 | The manifest: the games module it needs, the engine's worker, and the routes of a game's page and the dashboard card.                                                                                                                               |
+| `etc/games.d/games.json`                   | What the games module knows of the module: its title, icon and route, its list and fetch commands, the free game data it offers, a game each, the WADs it takes when dropped, each a new game, and how its games are played together.               |
+| `etc/games.d/help.md`                      | What the Games page's help says of the WADs to drop.                                                                                                                                                                                                |
+| `setup.sh`                                 | Run at each setup of the module: once, makes each WAD of an installation's old WAD folder, `/groups/users/doom`, a game of its own with `games-adopt`.                                                                                              |
+| `ui/pages/game.tsx`                        | A game's page, `/games/doom/<game>`: the games module's page for a game, with the module's adapter.                                                                                                                                                 |
+| `ui/cards/demo.tsx`                        | The dashboard card, offered in `etc/dashboard.d/cards.json`: the games module's demo card, a game running its demos.                                                                                                                                |
+| `ui/adapter.ts`                            | The adapter the games module plays the WADs with: lists them, starts one, says how it is played, draws its keys, and names the saves and settings kept.                                                                                             |
+| `ui/doom/engine.ts`                        | Starts a WAD on its engine in the worker: the build, the command line, the WADs to read from EiN, the player's saves and settings, the keys and the mouse.                                                                                          |
+| `ui/doom/engine-worker.ts`                 | The engine's worker: loads the game's build, starts it, and answers each frame with its picture and sound, and the saves and settings the game writes.                                                                                              |
+| `ui/doom/start.ts`                         | What the page and the worker share: what the engine is started with, and where the player's files are in the game's file system.                                                                                                                    |
+| `ui/doom/keys.ts`                          | Browser key codes to SDL's scancodes, which the engine takes, and to the numbers the settings files keep keys as.                                                                                                                                   |
+| `ui/doom/binds.ts`                         | The player's keys and mouse buttons out of the settings files, and a key changed in the Keys dialog, written back and handed to the game.                                                                                                           |
+| `ui/doom/pad.tsx`                          | The drawing of the keyboard and the mouse with the player's keys, in the page's header and the Keys dialog, where a click and a key change one.                                                                                                     |
+| `ui/doom/touch.ts`                         | The controls on a touch screen beside the game, pressing the player's keys, and how far a finger dragged over the game turns it.                                                                                                                    |
+| `bin/doom-wads`                            | Lists the games, a WAD each, with their titles, title screens and IWADs, and the free game data not fetched yet, for the Games page, a game's page and the card's choice of game.                                                                   |
+| `lib/wads.ts`, `lib/api.ts`                | The module's games and the WAD in each, the games known by name, the game a WAD is played on and the IWAD a PWAD needs, the drop-in's free game data not fetched yet, and the shape `doom-wads` answers in.                                         |
+| `lib/titlepic.ts`                          | Draws a WAD's title screen out of Doom's `TITLEPIC` or Heretic's and Hexen's `TITLE` and its palette, as a PNG.                                                                                                                                     |
+| `bin/doom-fetch`                           | Fetches Heretic's shareware into a new game, `heretic1`, for `games-fetch`, its installer split in two; the drop-in's `offers` say the rest, which `games-fetch` fetches itself.                                                                    |
+| `bin/doom-server`, `services/doom-server/` | The service that runs the hosted games with the games module's `GameServers`: `lib/server.ts` runs each server in a worker of its own with the games module's `startWasmServer`.                                                                    |
+| `engine/ein_main.c`                        | The engine's start and tick for the worker, in place of Crispy's `i_main.c`.                                                                                                                                                                        |
+| `engine/ein_video.c`                       | The frame and the input for the worker, in place of Crispy's `i_video.c`: the 8-bit frame as R, G, B, A bytes, the keys and the mouse as SDL's events.                                                                                              |
+| `engine/ein_sound.c`                       | The sound module: mixes the effects on their channels over the music, as the worker asks for samples.                                                                                                                                               |
+| `engine/opl_ein.c`                         | Crispy's OPL library on Nuked OPL3, rendering the music under the effects.                                                                                                                                                                          |
+| `engine/ein_sdl.c`                         | The few SDL calls left outside video, sound and the joystick: the time, the configuration directory, the input's state.                                                                                                                             |
+| `engine/ein_stubs.c`                       | What the engine has no use for: the joystick, ENDOOM, the startup screens, the network's text-mode waiting screen.                                                                                                                                  |
+| `engine/net_ein.c`                         | The network module, in place of SDL_net's UDP: the datagrams go through the page's or the server's network over EiN's socket nodes.                                                                                                                 |
+| `engine/ein_net.c`                         | Joining a hosted game a frame at a time: connecting, the game's start, playing a game under way through to now; and the search Join Game lists.                                                                                                     |
+| `engine/ein_solo.c`                        | Strife's in `ein_net.c`'s place: it is played alone, and joins nothing.                                                                                                                                                                             |
+| `engine/ein_server.c`                      | The hosted games' server for the doom-server service's worker: Crispy's own server, started with the game's settings and run every few milliseconds.                                                                                                |
+| `engine/config.h`                          | What Crispy's build system would write into `config.h`.                                                                                                                                                                                             |
+| `engine/loop.patch`                        | Makes each game's loop hand its frame to the worker rather than run forever, Doom's screen melt wait by returning rather than spinning, and Strife's wipe go on a step a frame.                                                                     |
+| `engine/actions.patch`                     | Calls each of Doom's state actions with as many arguments as it takes, which WebAssembly holds it to.                                                                                                                                               |
+| `engine/multiplayer.patch`                 | Playing together: the server starts a hosted game itself and seats a player while it is played at a tic every game is told of, keeping the tics played, which whoever joins asks for and plays through; Join Game in each game's menu but Strife's. |
+| `engine/build.sh`                          | Compiles and links the four games and the server.                                                                                                                                                                                                   |
+| `engine/Containerfile`                     | The build: pinned emsdk image, Crispy Doom release and SDL headers.                                                                                                                                                                                 |
+| `assets/<game>.js`, `assets/<game>.wasm`   | The built engines, `doom`, `heretic`, `hexen` and `strife`, committed, since a module is installed as its repository stands. `assets/doom-build.txt` says what built them.                                                                          |
+| `assets/doom-server.*`                     | The built server, which the doom-server service runs.                                                                                                                                                                                               |
+| `scripts/build-engine.sh`                  | Rebuilds the engines in `assets/`.                                                                                                                                                                                                                  |
+| `test/smoke.mjs`                           | Signs in with headless Chrome, plays a little, saves screenshots.                                                                                                                                                                                   |
+| `deno.jsonc`                               | Generated from `mod.json` by core's `deno task sync:modules`, for type-checking in a core checkout.                                                                                                                                                 |
 
 ## Building the engine
 

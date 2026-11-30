@@ -135,6 +135,17 @@ const IWADS: {
     description:
       "Hexen: Beyond Heretic (1995), Raven Software's sequel: a fighter, a cleric or a mage against Korax, the second Serpent Rider, through hubs of levels joined by portals and puzzles.",
   },
+  {
+    name: 'strife1.wad',
+    year: 1996,
+    developer: 'Rogue Entertainment',
+    publisher: 'Velocity',
+    title: 'Strife',
+    engine: 'strife',
+    maps: 'levels',
+    description:
+      "Strife: Quest for the Sigil (1996), Rogue Entertainment's role-playing shooter on Doom's engine: a mercenary joins the Front against the Order, talking with the people of a town, taking on missions and carrying what they find.",
+  },
 ];
 
 /** Hexen's demo, four of its levels, is a `hexen.wad` too, without the full game's fifth map. */
@@ -146,11 +157,8 @@ const HEXEN_DEMO = {
   publisher: 'id Software',
 };
 
-/** WADs of Strife, the one game on Doom's engine Crispy Doom plays that this module does not build. The list leaves them out. */
-const OTHER_GAMES: Record<string, string> = {
-  'strife1.wad': 'Strife',
-  'voices.wad': 'Strife voices',
-};
+/** Strife's spoken dialogue, which is no game: Strife plays it when it is beside `strife1.wad`, in the same game. */
+const VOICES = 'voices.wad';
 
 /** Hexen's expansion, Deathkings of the Dark Citadel, played over the full Hexen as a PWAD is, whatever its header says: some releases have it an IWAD. */
 const HEXDD = { name: 'hexdd.wad', title: 'Hexen: Deathkings of the Dark Citadel', year: 1996, developer: 'Raven Software', publisher: 'id Software' };
@@ -163,7 +171,7 @@ const rank = (name: string) => {
   return at !== -1 ? at : IWADS.length;
 };
 
-/** A map's lump's name: Doom's and Heretic's episodes' `E1M1`, Doom II's and Hexen's levels' `MAP01`. */
+/** A map's lump's name: Doom's and Heretic's episodes' `E1M1`, Doom II's, Hexen's and Strife's levels' `MAP01`. */
 const MAP = /^(E\d+M\d+|MAP\d+)$/;
 
 /** The maps of `wad`, by their lumps' names, in the order they are played: by episode, then by number. */
@@ -228,14 +236,19 @@ async function readDirectory(cmd: Command, path: string): Promise<WadDirectory |
   return { path, kind: magic, lumps };
 }
 
+/** Whether a WAD has Strife's conversations, its `SCRIPT00` and those of its maps. */
+const strifeScripts = (wad: WadDirectory): boolean => [...wad.lumps.keys()].some((lump) => /^SCRIPT\d\d$/.test(lump));
+
 /**
  * The game an IWAD is, by its name when it is known, else by its lumps: Hexen's maps have scripts
- * (`BEHAVIOR`) and a `MAPINFO`, Heretic's title screen is a `TITLE` where Doom's is a `TITLEPIC`.
+ * (`BEHAVIOR`) and a `MAPINFO`, Strife has conversations (`SCRIPT00`), Heretic's title screen is a
+ * `TITLE` where Doom's is a `TITLEPIC`.
  */
 function engineOf(name: string, iwad: WadDirectory): Engine {
   const named = known(name)?.engine;
   if (named) return named;
   if (iwad.lumps.has('MAPINFO') && iwad.lumps.has('BEHAVIOR')) return 'hexen';
+  if (strifeScripts(iwad)) return 'strife';
   if (iwad.lumps.has('TITLE') && !iwad.lumps.has('TITLEPIC')) return 'heretic';
   return 'doom';
 }
@@ -246,33 +259,43 @@ type Here = { game: string; path: string; file: string; directory: WadDirectory;
 /** Whether `file` is Hexen's demo: a `hexen.wad` without the full game's fifth map. */
 const hexenDemo = (file: string, wad: WadDirectory): boolean => file.toLowerCase() === 'hexen.wad' && !wad.lumps.has('MAP05');
 
+/** The game a PWAD adds to, by its lumps: Hexen's for maps with scripts (`BEHAVIOR`), Strife's for conversations (`SCRIPT00`), else Doom's or Heretic's. */
+function familyOf(file: string, pwad: WadDirectory): 'hexen' | 'strife' | 'doom' {
+  if (file.toLowerCase() === HEXDD.name || pwad.lumps.has('BEHAVIOR')) return 'hexen';
+  return strifeScripts(pwad) ? 'strife' : 'doom';
+}
+
+/** The family of games an engine plays, as `familyOf` names them: Doom's and Heretic's together. */
+const familyOfEngine = (engine: Engine): 'hexen' | 'strife' | 'doom' => engine === 'hexen' || engine === 'strife' ? engine : 'doom';
+
 /**
  * The IWAD a PWAD is played with, out of the IWADs `here`: a Hexen one for a PWAD whose maps have
- * scripts (`BEHAVIOR`), else one with the same kind of maps, `MAP01` for Doom II's levels or `E1M1`
- * for Doom's and Heretic's episodes, Doom's before Heretic's, in `IWADS`' order of their files and
- * then any other here of the game. The shareware and demo IWADs are never one, since the games
- * refuse to add a PWAD to them.
+ * scripts (`BEHAVIOR`), a Strife one for one with conversations (`SCRIPT00`), else one with the
+ * same kind of maps, `MAP01` for Doom II's levels or `E1M1` for Doom's and Heretic's episodes,
+ * Doom's before Heretic's, in `IWADS`' order of their files and then any other here of the game.
+ * The shareware and demo IWADs are never one, since the games refuse to add a PWAD to them.
  */
 function iwadFor(file: string, pwad: WadDirectory, here: Here): Here[number] | undefined {
   const lumps = [...pwad.lumps.keys()];
   const levels = lumps.some((lump) => /^MAP\d\d$/.test(lump));
   const episodes = lumps.some((lump) => /^E\dM\d$/.test(lump));
-  const hexen = file.toLowerCase() === HEXDD.name || pwad.lumps.has('BEHAVIOR');
+  const family = familyOf(file, pwad);
   const fits = (iwad: { engine: Engine; maps: 'episodes' | 'levels' }) =>
-    hexen ? iwad.engine === 'hexen' : iwad.engine !== 'hexen' && (levels === episodes || iwad.maps === (levels ? 'levels' : 'episodes'));
+    familyOfEngine(iwad.engine) === family && (family !== 'doom' || levels === episodes || iwad.maps === (levels ? 'levels' : 'episodes'));
   const full = here.filter((iwad) => !iwad.demo && !['doom1.wad', 'heretic1.wad'].includes(iwad.file.toLowerCase()));
   for (const iwad of IWADS.filter(fits)) {
     const found = full.find((each) => each.file.toLowerCase() === iwad.name);
     if (found) return found;
   }
-  return full.find((each) => !known(each.file) && (hexen ? each.engine === 'hexen' : each.engine !== 'hexen'));
+  return full.find((each) => !known(each.file) && familyOfEngine(each.engine) === family);
 }
 
 /**
  * A WAD's title screen as the game shows it, out of `wads`, the WADs it is played with, an IWAD and
  * a PWAD over it, in the order the game loads them: the last that has a lump is the one the game
- * uses, so a PWAD without a title screen or a palette of its own shows its IWAD's. Doom's is its
- * `TITLEPIC` (`titlePng`), Heretic's and Hexen's a `TITLE` of raw pixels (`rawTitlePng`). Only the
+ * uses, so a PWAD without a title screen or a palette of its own shows its IWAD's. Doom's and
+ * Strife's is their `TITLEPIC` (`titlePng`), Heretic's and Hexen's a `TITLE` of raw pixels
+ * (`rawTitlePng`). Only the
  * two lumps are read; undefined when there is no title screen or no palette.
  */
 async function titlePicture(cmd: Command, wads: WadDirectory[]): Promise<Picture | undefined> {
@@ -286,13 +309,13 @@ async function titlePicture(cmd: Command, wads: WadDirectory[]): Promise<Picture
   return await (patch ? titlePng(picture, colours) : rawTitlePng(picture, colours));
 }
 
-/** Whether a file named `name` is a WAD the module plays: a `.wad`, and none of Strife's (`OTHER_GAMES`). */
-const playable = (name: string): boolean => /\.wad$/i.test(name) && !OTHER_GAMES[name.toLowerCase()];
+/** Whether a file named `name` is a WAD the module plays: a `.wad`, and not Strife's voices (`VOICES`). */
+const playable = (name: string): boolean => /\.wad$/i.test(name) && name.toLowerCase() !== VOICES;
 
 /**
  * The module's games, known IWADs first, then the free game data the drop-in offers that is not
- * there, as `doom-wads` lists them. A game without a WAD the module plays in it, Strife's
- * (`OTHER_GAMES`) say, is left out. With `only`, a game's path as `games-of` gives it, that game
+ * there, as `doom-wads` lists them. A game without a WAD the module plays in it, Strife's voices
+ * alone say, is left out. With `only`, a game's path as `games-of` gives it, that game
  * alone, or none when it is no game of the module's: what someone who opened a share link to it
  * reads, who may not read the other games, so a PWAD shared has no IWAD for them.
  */
@@ -309,14 +332,16 @@ export async function findWads(cmd: Command, only?: string): Promise<Game[]> {
 
 /**
  * The WAD in the game `game`: the first by name of the files in it that is a WAD the module plays,
- * with its size and directory; undefined when there is none.
+ * with its size and directory, and Strife's voices (`VOICES`) when they are beside it; undefined
+ * when there is none.
  */
-async function wadIn(cmd: Command, game: GameNode): Promise<{ file: string; size: number; directory: WadDirectory } | undefined> {
+async function wadIn(cmd: Command, game: GameNode): Promise<{ file: string; size: number; directory: WadDirectory; voices?: string } | undefined> {
   const children = await cmd.sys.vfs.children<NodeAttrs & { size?: number }>(cmd.access, game.path).catch(() => []);
   const files = children.filter((child) => child.node.type === 'file' && playable(child.name)).sort((a, b) => a.name.localeCompare(b.name));
+  const voices = children.find((child) => child.node.type === 'file' && child.name.toLowerCase() === VOICES)?.name;
   for (const child of files) {
     const directory = await readDirectory(cmd, `${game.path}/${child.name}`).catch(() => undefined);
-    if (directory) return { file: child.name, size: child.node.attrs.size ?? 0, directory };
+    if (directory) return { file: child.name, size: child.node.attrs.size ?? 0, directory, ...(voices ? { voices } : {}) };
   }
   return undefined;
 }
@@ -341,11 +366,11 @@ async function readWads(cmd: Command, games: GameNode[], wanted?: string): Promi
     demo: hexenDemo(file, directory),
   }));
   const installed = await Promise.all(
-    wads.filter((wad) => wanted === undefined || wad.game.name === wanted).map(async ({ game, file, size, directory }): Promise<Wad> => {
+    wads.filter((wad) => wanted === undefined || wad.game.name === wanted).map(async ({ game, file, size, directory, voices }): Promise<Wad> => {
       const kind = kindOf(file, directory);
       // What the game shows: the IWAD's lumps, and the PWAD's over them.
       const under = kind === 'PWAD' ? iwadFor(file, directory, here) : undefined;
-      const engine = under?.engine ?? (kind === 'IWAD' ? engineOf(file, directory) : file.toLowerCase() === HEXDD.name ? 'hexen' : 'doom');
+      const engine = under?.engine ?? (kind === 'IWAD' ? engineOf(file, directory) : familyOf(file, directory));
       const cover = await keepCover(cmd, game.path, () => titlePicture(cmd, under ? [under.directory, directory] : [directory]));
       const naming = hexenDemo(file, directory) ? HEXEN_DEMO : file.toLowerCase() === HEXDD.name ? HEXDD : known(file);
       const title = naming?.title ?? game.name;
@@ -368,16 +393,19 @@ async function readWads(cmd: Command, games: GameNode[], wanted?: string): Promi
         ...(naming?.year ? { year: naming.year } : {}),
         ...(naming?.developer ? { developer: naming.developer } : {}),
         ...(naming?.publisher ? { publisher: naming.publisher } : {}),
-        players: 4,
+        players: engine === 'strife' ? 1 : 4,
         platform: 'dos',
         size,
         ...(cover ? { cover } : {}),
         coverPath: coverPathOf(game.path),
         kind,
         engine,
+        family: engine,
         ...(under ? { needs: under.game, iwad: { path: under.path, file: under.file } } : {}),
+        ...(engine === 'strife' && voices ? { voices } : {}),
         maps,
-        hostable: maps.length > 0 && (kind === 'IWAD' || under !== undefined),
+        // Strife is played alone: multiplayer.patch leaves it as it was.
+        hostable: engine !== 'strife' && maps.length > 0 && (kind === 'IWAD' || under !== undefined),
         ...(engine === 'doom' ? {} : { limits: false as const }),
       };
     }),
