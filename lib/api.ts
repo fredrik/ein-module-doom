@@ -19,8 +19,14 @@ export type Wad = {
   description?: string;
   /** Bytes. */
   size: number;
-  /** Its title screen, Doom's `TITLEPIC` or Heretic's and Hexen's `TITLE`, as a PNG `data:` URL; none when there is none to show. */
+  /**
+   * Its picture, `coverPath` once it is there: its title screen, Doom's `TITLEPIC` or Heretic's and
+   * Hexen's `TITLE`, written there as a PNG the first time it is listed, or a frame taken on its page
+   * since; none when there is none to show.
+   */
   cover?: string;
+  /** `coverPhoto` beneath its file, where its picture is kept. */
+  coverPath: string;
   /** Whether it is a whole game, an IWAD, or adds to one, a PWAD. */
   kind: 'IWAD' | 'PWAD';
   /** The game it is played on: an IWAD's own, a PWAD's IWAD's. */

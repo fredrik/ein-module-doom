@@ -1,12 +1,13 @@
-import { pngDataUrl } from '@games/png';
+import type { Picture } from '@games/cover';
+import { encodePng } from '@games/png';
 
 /**
- * Doom's title screen, its `TITLEPIC`, coloured with `palette`, its `PLAYPAL`'s first, as a PNG
- * `data:` URL; undefined when it is not a picture. `TITLEPIC` is in Doom's patch format: its width
+ * Doom's title screen, its `TITLEPIC`, coloured with `palette`, its `PLAYPAL`'s first, as a PNG;
+ * undefined when it is not a picture. `TITLEPIC` is in Doom's patch format: its width
  * and height, then for each column the offset of its posts, each post a starting row, a length and
  * that many palette indexes between two padding bytes, the column ending at row 255.
  */
-export async function titlePng(picture: Uint8Array, palette: Uint8Array): Promise<string | undefined> {
+export async function titlePng(picture: Uint8Array, palette: Uint8Array): Promise<Picture | undefined> {
   if (picture.length < 8 || palette.length < 768) return undefined;
   const view = new DataView(picture.buffer, picture.byteOffset, picture.byteLength);
   const width = view.getUint16(0, true);
@@ -31,15 +32,15 @@ export async function titlePng(picture: Uint8Array, palette: Uint8Array): Promis
       at += length + 4;
     }
   }
-  return await pngDataUrl(width, height, rgba);
+  return { bytes: await encodePng(width, height, rgba), mimetype: 'image/png' };
 }
 
 /**
- * Heretic's and Hexen's title screen, their `TITLE`, coloured with `palette`, as a PNG `data:` URL;
- * undefined when it is not one. It is a raw 320 by 200 picture, a palette index for each pixel, row
+ * Heretic's and Hexen's title screen, their `TITLE`, coloured with `palette`, as a PNG; undefined
+ * when it is not one. It is a raw 320 by 200 picture, a palette index for each pixel, row
  * by row.
  */
-export async function rawTitlePng(picture: Uint8Array, palette: Uint8Array): Promise<string | undefined> {
+export async function rawTitlePng(picture: Uint8Array, palette: Uint8Array): Promise<Picture | undefined> {
   const width = 320;
   const height = 200;
   if (picture.length < width * height || palette.length < 768) return undefined;
@@ -51,5 +52,5 @@ export async function rawTitlePng(picture: Uint8Array, palette: Uint8Array): Pro
     rgba[pixel * 4 + 2] = palette[colour + 2];
     rgba[pixel * 4 + 3] = 255;
   }
-  return await pngDataUrl(width, height, rgba);
+  return { bytes: await encodePng(width, height, rgba), mimetype: 'image/png' };
 }

@@ -1,4 +1,5 @@
 import type { Command, NodeAttrs } from '@ein/client';
+import { coverPathOf, keepCover, type Picture } from '@games/cover';
 import { offeredGames } from '@games/offers';
 import type { Engine, Game, Wad } from './api.ts';
 import { rawTitlePng, titlePng } from './titlepic.ts';
@@ -227,7 +228,7 @@ function iwadFor(name: string, pwad: WadDirectory, here: Here): string | undefin
  * `TITLEPIC` (`titlePng`), Heretic's and Hexen's a `TITLE` of raw pixels (`rawTitlePng`). Only the
  * two lumps are read; undefined when there is no title screen or no palette.
  */
-async function titlePicture(cmd: Command, wads: WadDirectory[]): Promise<string | undefined> {
+async function titlePicture(cmd: Command, wads: WadDirectory[]): Promise<Picture | undefined> {
   const find = (name: string) => wads.map((wad) => wad.lumps.has(name) ? { path: wad.path, ...wad.lumps.get(name)! } : undefined).filter((lump) => lump !== undefined).at(-1);
   const patch = find('TITLEPIC');
   const raw = patch ? undefined : find('TITLE');
@@ -292,7 +293,7 @@ async function readWads(cmd: Command, names: string[], wanted?: string): Promise
       // What the game shows: the IWAD's lumps, and the PWAD's over them.
       const under = iwads.find((each) => each.name === iwad);
       const engine = under?.engine ?? (kind === 'IWAD' ? engineOf(name, directory) : name.toLowerCase() === HEXDD.name ? 'hexen' : 'doom');
-      const cover = await titlePicture(cmd, under ? [under.directory, directory] : [directory]).catch(() => undefined);
+      const cover = await keepCover(cmd, `${WADS}/${name}`, () => titlePicture(cmd, under ? [under.directory, directory] : [directory]));
       const naming = hexenDemo(name, directory) ? HEXEN_DEMO : name.toLowerCase() === HEXDD.name ? HEXDD : known(name);
       const title = naming?.title ?? name;
       const description = naming && 'description' in naming ? naming.description : undefined;
@@ -311,6 +312,7 @@ async function readWads(cmd: Command, names: string[], wanted?: string): Promise
         ...(description ? { description } : {}),
         size,
         ...(cover ? { cover } : {}),
+        coverPath: coverPathOf(`${WADS}/${name}`),
         kind,
         engine,
         ...(iwad ? { iwad } : {}),
