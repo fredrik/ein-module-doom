@@ -51,8 +51,8 @@ const MOUSE_ACTIONS: Record<string, string> = {
   mouseb_jump: 'Jump',
 };
 
-/** The keys that are never a control's: Escape, which lets go of a change, and F11, fullscreen. */
-const RESERVED = new Set(['Escape', 'F11']);
+/** The keys that are never a control's: Escape, which lets go of a change, F8, a screenshot, and F11, fullscreen. */
+const RESERVED = new Set(['Escape', 'F8', 'F11']);
 
 /** Whether a key can be a control's: one the game takes, and not one of `RESERVED`. */
 const takes = (code: string): boolean => !RESERVED.has(code) && settingOf(code) !== undefined;
